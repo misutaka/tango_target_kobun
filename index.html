@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英単語・古文単語 クイズ</title>
+<meta name="claude:search" content="英単語帳ターゲット1900の1900語と、古文単語・敬語動詞・掛詞・枕詞の233語を切り替えて学べる単語クイズ&単語帳。範囲を複数選んだり番号で指定したりして、4択か打ち込み式でランダムに出題し、間違えた単語は苦手リストで復習できる。単語帳は検索・シャッフル・シートで隠す暗記ができる。効果音、連続学習の炎と学習カレンダー、今日のひとことつき。紺色の表紙風ヘッダーとハンバーガーメニュー、使い方ページつき。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 受験生の相棒。落ち着いて集中できる
+   IDEA: 紺色の単語帳の表紙と、罫線ノートの単語カード
+   PICTURE: 表紙バンドに重なった単語カードの束 / 出題中は大きな罫線カード
+   COLOUR and TYPE: 紺#1c2f5e主役、空色#5cc8ffアクセント、白い紙。Manrope 800 + Zen Kaku Gothic
+   LAYOUT: 表紙バンド→白い紙のパネル群→1カラム */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#0a0f1e);--paper:light-dark(#ffffff,#141b2f);--ink:light-dark(#121a2e,#eef2fa);--mut:light-dark(#5f6b85,#9aa6c2);--navy:#1c2f5e;--deep:#0b1530;--pri:light-dark(#1c2f5e,#5b86e5);--acc:#5cc8ff;--ng:#e0475b;--line:light-dark(#dbe1ec,#263050);--rule:light-dark(#e6ecf6,#1c2540);--ok:light-dark(#1d7a46,#4fc983);--okbg:light-dark(#e5f5ec,#183625);--ngbg:light-dark(#fbe7ea,#3a1b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:8px 14px}
+button{cursor:pointer;transition:transform .12s,background .15s,border-color .15s}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.en,.wf{font-family:Manrope,system-ui,sans-serif}
+body[data-sub=ko] .wf,body[data-sub=ko]:not([data-v=top]) .logo{font-family:"Shippori Mincho",serif}
+body[data-v=top] .cover .stats{display:none}
+.wrap{max-width:660px;margin:0 auto;padding:0 max(4vw,14px) 56px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="top">
+
+<style>
+.cover{background:linear-gradient(135deg,var(--navy),var(--deep));color:#fff;position:relative;overflow:hidden;padding:26px max(4vw,14px) 64px}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(92,200,255,.28),transparent 45%),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 14px,transparent 14px 28px)}
+.logo span{color:var(--acc)}
+.cover .in{position:relative;max-width:660px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center}
+.kick{font-size:13px;font-weight:700;opacity:.9}
+.logo{font:800 clamp(40px,11vw,60px)/.95 Manrope,sans-serif;margin:4px 0 6px;letter-spacing:-.02em}
+.logo span{display:block;font-size:.42em;letter-spacing:.02em;opacity:.95}
+.tag{font-size:14px;opacity:.92;margin:0}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.pill b{font-family:Manrope,sans-serif;font-size:15px}
+.stackart{width:150px;height:130px;margin-top:24px}
+.burger{position:absolute;top:12px;right:max(4vw,12px);z-index:2;width:46px;height:46px;min-height:46px;padding:0;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);display:grid;place-content:center;gap:5px}
+.burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:#fff}
+.scrim{position:fixed;inset:0;background:rgba(5,10,25,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(78vw,300px);background:var(--paper);z-index:21;transform:translateX(105%);transition:transform .28s ease;padding:16px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-left:6px}
+.dh span{font-weight:800;color:var(--mut);font-size:13px;letter-spacing:.04em}
+.dx{width:44px;padding:0;font-size:22px;border-color:transparent;background:transparent}
+.drawer [data-go]{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;font-weight:700;font-size:17px;min-height:52px;border-radius:12px}
+.drawer [data-go]:hover,.drawer [data-go].cur{background:var(--bg)}
+.drawer .ic{width:32px;height:32px;border-radius:10px;background:var(--pri);color:#fff;display:grid;place-content:center;font:800 15px Manrope,sans-serif;font-style:normal}
+.dnote{margin-top:auto;font-size:12px;color:var(--mut);padding-left:6px}
+@media(max-width:480px){.cover .in{grid-template-columns:minmax(0,1fr) 96px}.stackart{width:96px;height:90px;margin-top:40px}}
+body:not([data-v=home]):not([data-v=top]) .cover .stats,body:not([data-v=home]):not([data-v=top]) .cover .tag,body:not([data-v=home]):not([data-v=top]) .stackart{display:none}
+body:not([data-v=home]):not([data-v=top]) .cover{padding-top:14px}
+body:not([data-v=home]):not([data-v=top]) .logo{font-size:30px;margin:0;display:flex;align-items:baseline;gap:8px}body:not([data-v=home]):not([data-v=top]) .logo span{display:inline}
+body:not([data-v=home]):not([data-v=top]) .cover .in{grid-template-columns:minmax(0,1fr)}
+body[data-v=quiz] .cover,body[data-v=result] .cover{padding-bottom:14px}
+</style>
+<header class="cover">
+  <button class="burger" id="burger" aria-label="メニューを開く" aria-expanded="false"><span></span><span></span><span></span></button>
+  <div class="in">
+    <div>
+      <div class="kick" id="kick">英単語 クイズ&単語帳</div>
+      <div class="logo"><b id="logoA">TARGET</b><span id="logoB">1900 WORD QUIZ</span></div>
+      <p class="tag" id="ctag">ターゲット1900 No.1〜1900</p>
+      <div class="stats"><span class="pill">苦手 <b id="hWeak">0</b> 語</span><span class="pill">今日の正解 <b id="hToday">0</b></span><span class="pill">最高連続 <b id="hBest">0</b></span></div>
+    </div>
+    <svg class="stackart" viewBox="0 0 150 130" aria-hidden="true">
+      <g transform="rotate(-12 75 70)"><rect x="22" y="22" width="104" height="72" rx="10" fill="#fff" opacity=".35"/></g>
+      <g transform="rotate(-4 75 70)"><rect x="22" y="24" width="104" height="72" rx="10" fill="#fff" opacity=".6"/></g>
+      <g transform="rotate(6 75 70)">
+        <rect x="22" y="26" width="104" height="72" rx="10" fill="#fff"/>
+        <rect x="22" y="26" width="104" height="12" rx="6" fill="#1c2f5e"/>
+        <line x1="32" y1="56" x2="116" y2="56" stroke="#e9eef6" stroke-width="2"/><line x1="32" y1="70" x2="116" y2="70" stroke="#e9eef6" stroke-width="2"/><line x1="32" y1="84" x2="116" y2="84" stroke="#e9eef6" stroke-width="2"/>
+        <text x="74" y="72" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="20" fill="#1c2f5e">word</text>
+        <rect x="44" y="76" width="60" height="12" rx="3" fill="#5cc8ff" opacity=".8"/>
+      </g>
+    </svg>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div id="ov" role="dialog" aria-label="連続学習記録"></div>
+<nav class="drawer" id="drawer" aria-label="メニュー" aria-hidden="true">
+  <div class="dh"><span class="en">MENU</span><button class="dx" id="dclose" aria-label="メニューを閉じる">×</button></div>
+  <button data-go="top"><i class="ic">⌂</i>科目をえらぶ</button>
+  <button data-go="home"><i class="ic">H</i>いまの科目のホーム</button>
+  <button data-go="menu"><i class="ic">Q</i>クイズ</button>
+  <button data-go="book"><i class="ic">B</i>単語帳</button>
+  <button data-go="help"><i class="ic">?</i>使い方</button>
+  <div class="dsh">効果音</div>
+  <button class="dsnd" id="sndD"></button>
+  <div class="dsh">科目を切り替え</div>
+  <div class="dsub"><button data-dsub="en">英単語</button><button data-dsub="ko">古文単語</button></div>
+  <p class="dnote" id="dnote"></p>
+</nav>
+
+<div class="wrap">
+<style>
+.panel{background:var(--paper);border-radius:20px;padding:18px 18px 20px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(20,20,30,.07);margin-top:14px}
+.ph{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 12px;font-size:15px}
+.ph i{width:22px;height:22px;border-radius:7px;background:var(--pri);color:#fff;font:800 12px/22px Manrope,sans-serif;text-align:center;font-style:normal}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.sess{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sess button{padding:8px 2px;font:700 14px/1.1 Manrope,sans-serif;position:relative}
+.sess button small{display:block;font:400 10px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--mut);margin-top:3px}
+.sess button .dot{position:absolute;top:-6px;right:-4px;background:var(--ng);color:#fff;border-radius:999px;font:800 10px/16px Manrope,sans-serif;padding:0 5px;min-width:16px}
+@media(max-width:440px){.sess{grid-template-columns:repeat(4,minmax(0,1fr))}}
+[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+[aria-pressed=true] small{color:inherit!important;opacity:.7}
+.free{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.free input{width:100%;font:800 20px Manrope,sans-serif;text-align:center;background:var(--bg);padding:8px 4px}
+.go{width:100%;margin-top:16px;background:linear-gradient(135deg,#2b4a8f,var(--navy));border:0;color:#fff;font-weight:900;font-size:19px;min-height:60px;border-radius:16px;box-shadow:0 8px 22px rgba(28,47,94,.4),inset 0 -3px 0 rgba(92,200,255,.6)}
+.go:disabled{opacity:.4;cursor:default;box-shadow:none}
+.note{font-size:13px;color:var(--mut);margin:10px 2px 0;text-align:center}
+.err{color:var(--ng)}
+.anote{font-size:13px;color:var(--mut);margin:10px 0 0}
+.dim .free{opacity:.5}.dim .free:focus-within{opacity:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.two .panel{margin-top:14px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
+</style>
+<style>
+#menu,#book{display:none}
+.nav{position:relative;margin:-56px 0 14px;display:flex;align-items:center;gap:10px}
+.back{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 16px;font-weight:700}
+.nav .t{color:#fff;font-weight:900;font-size:17px}
+.tiles{position:relative;margin-top:-40px;display:grid;gap:14px}
+.subj{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--paper);border-radius:18px;padding:6px;box-shadow:0 1px 0 var(--line),0 10px 26px rgba(20,30,60,.1)}
+.subj button{border:0;border-radius:13px;background:transparent;min-height:58px;padding:8px;display:grid;gap:0;text-align:center}
+.subj b{font-size:16px;font-weight:900}.subj small{font-size:11px;color:var(--mut)}
+.subj [aria-pressed=true]{background:linear-gradient(135deg,#2b4a8f,var(--navy));color:#fff}.subj [aria-pressed=true] small{color:rgba(255,255,255,.8);opacity:1}
+.dsh{font-size:12px;color:var(--mut);margin:14px 6px 2px;font-weight:700}
+.dsub{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dsub button{font-weight:700;font-size:14px}
+body[data-sub=en] .dsub [data-dsub=en],body[data-sub=ko] .dsub [data-dsub=ko]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tile{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;background:var(--paper);border:0;border-radius:22px;padding:18px;box-shadow:0 1px 0 var(--line),0 12px 30px rgba(20,30,60,.1);min-height:110px}
+.tile svg{width:72px;height:72px}
+.tile b{display:block;font-size:21px;font-weight:900;line-height:1.3}
+.tile small{display:block;color:var(--mut);font-size:14px;line-height:1.5;margin-top:2px}
+.tile .arr{font:800 22px Manrope,sans-serif;color:var(--pri)}
+.tile.big{background:linear-gradient(135deg,#2b4a8f,var(--navy));color:#fff}
+.tile.big small{color:rgba(255,255,255,.8)}.tile.big .arr{color:var(--acc)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.mini div{background:var(--paper);border-radius:16px;padding:12px;text-align:center;box-shadow:0 1px 0 var(--line)}
+.mini b{display:block;font:800 26px/1.1 Manrope,sans-serif;color:var(--pri)}.mini span{font-size:12px;color:var(--mut)}
+.hint{font-size:13px;color:var(--mut);text-align:center;margin-top:16px}
+.today{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:0;border-radius:18px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 0 var(--line)}
+.today .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2b4a8f,var(--navy));color:#fff;font:900 18px "Shippori Mincho",serif}
+.today .tx{display:grid;min-width:0}.today small{font-size:11px;color:var(--mut)}.today b{font-size:20px;line-height:1.3;overflow-wrap:anywhere}.today .ans{font-size:13px;color:var(--mut)}
+.sc{background:var(--paper);border-radius:18px;padding:14px 16px;margin-top:14px;box-shadow:0 1px 0 var(--line)}
+.sc .top{display:flex;align-items:center;gap:12px}
+.sc .fl{width:44px;height:52px;flex:none}
+.fl.off .fo,.fl.off .fi{fill:#9aa3ab}.fl.off .fc{fill:#d5dadf}
+.sc .num{font:800 30px/1 Manrope,sans-serif;background:linear-gradient(180deg,#ffb020,#ff5a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc .num.off{background:none;color:var(--mut)}
+.sc .lab{font-size:12px;color:var(--mut)}
+.sc .side{margin-left:auto;text-align:right;font-size:12px;color:var(--mut)}.sc .side b{display:block;font:800 16px Manrope,sans-serif;color:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center}
+.wk .d{font-size:11px;color:var(--mut)}.wk .d.t{color:#ff7a2f;font-weight:700}
+.wk .c{width:30px;height:30px;margin:2px auto 0;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.15);color:#fff;font-size:14px;font-weight:700}
+.wk .c.on{background:linear-gradient(180deg,#ffb020,#ff5a3c);box-shadow:0 2px 0 #c9441f}
+.wk .c.tt{outline:2px dashed #ff9a3c;outline-offset:2px}
+.calb{display:block;margin:10px auto 0;background:none;border:0;min-height:36px;color:var(--mut);font-size:12px;text-decoration:underline}
+.cal{display:none;margin-top:6px}.cal.open{display:block}
+.cal .mh{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.cal .mh button{border:0;background:none;font-size:20px;min-height:36px;padding:0 12px}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}
+.cal .g span{padding:6px 0;border-radius:8px}.cal .g .h{color:var(--mut);font-size:11px;padding:0}
+.cal .g .l1{background:#ffd9b0;color:#7a3a10}.cal .g .l2{background:#ffb066;color:#5a2508}.cal .g .l3{background:#ff6a3c;color:#fff}
+.cal .g .td{outline:2px solid var(--pri)}
+.sndb{margin-left:auto;width:40px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:10px;color:var(--mut)}
+.sndb svg,.dsnd svg{width:20px;height:20px}
+.dsnd{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.meta{gap:10px}
+#ov{position:fixed;inset:0;z-index:40;background:rgba(5,10,25,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+#ov.show{display:flex;animation:ovin .2s ease}
+@keyframes ovin{from{opacity:0}}
+#ov .ovc{width:min(340px,100%);background:var(--paper);color:var(--ink);border-radius:24px;padding:22px 20px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:ovup .3s cubic-bezier(.3,1.3,.5,1)}
+@keyframes ovup{from{transform:translateY(24px) scale(.96);opacity:0}}
+#ov .stage{position:relative;width:84px;height:96px;margin:0 auto}#ov .fl{width:84px;height:96px;transform-origin:50% 95%}
+#ov .gray .fo,#ov .gray .fi{fill:#c3cad6}#ov .gray .fc{fill:#e6eaf0}
+#ov .big{position:relative;height:60px;overflow:hidden;font:800 52px/60px Manrope,sans-serif;margin-top:4px}
+#ov .big span{position:absolute;left:0;right:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+#ov .old{color:var(--line)}
+#ov .new{background:linear-gradient(180deg,#ffb020,#ff5a3c);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(100%);opacity:0}
+#ov.lit .old{transform:translateY(-100%);opacity:0}#ov.lit .new{transform:translateY(0);opacity:1}
+#ov .cap{font-size:15px;font-weight:700;color:var(--mut);opacity:0;transition:opacity .4s .2s}#ov.lit .cap{opacity:1}
+#ov .wk{margin-top:16px;opacity:0;transition:opacity .4s}#ov.wkin .wk{opacity:1}
+#ov .wk .c{width:28px;height:28px;font-size:13px}
+#ov .wk .c.pend{color:transparent}
+#ov .wk .c.pop{animation:dpop .55s cubic-bezier(.3,1.6,.5,1)}
+#ov .msg{margin-top:14px;font-size:14px;line-height:1.7;color:var(--mut);opacity:0;transition:opacity .4s}#ov .msg b{color:var(--pri)}#ov.wkin .msg{opacity:1}
+#ov .ob{margin-top:18px;width:100%;min-height:50px;border:0;border-radius:14px;background:linear-gradient(135deg,#2b4a8f,var(--navy));color:#fff;font-weight:900;font-size:16px;opacity:0;transition:opacity .3s}#ov.done .ob{opacity:1}
+#ov .sp{position:absolute;left:50%;top:55%;width:8px;height:8px;border-radius:50%}
+.squash{animation:squash .5s ease forwards}.ignite{animation:ignite .9s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes squash{to{transform:scale(1.2,.55)}}
+@keyframes ignite{0%{transform:scale(1.2,.55)}45%{transform:scale(.8,1.5)}70%{transform:scale(1.08,.92)}100%{transform:scale(1)}}
+@keyframes dpop{0%{transform:scale(0)}100%{transform:scale(1)}}
+</style>
+<style>
+#home{display:none}
+#home .tiles{margin-top:14px}
+.pickS{position:relative;margin-top:-40px;display:grid;gap:14px}
+.sbig{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;border:0;border-radius:22px;padding:20px 18px;min-height:128px;box-shadow:0 1px 0 var(--line),0 14px 32px rgba(20,30,60,.14)}
+.sbig .sic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font:800 24px Manrope,sans-serif}
+.sbig b{display:block;font-size:24px;font-weight:900;line-height:1.25}
+.sbig small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.sbig em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:8px;padding:2px 10px;border-radius:999px}
+.sbig .arr{font:800 24px Manrope,sans-serif}
+.sbig.en{background:linear-gradient(135deg,#2b4a8f,var(--navy));color:#fff}
+.sbig.en .sic{background:rgba(255,255,255,.14);color:var(--acc)}.sbig.en em{background:rgba(255,255,255,.16)}.sbig.en .arr{color:var(--acc)}
+.sbig.ko{background:var(--paper);color:var(--ink)}
+.sbig.ko .sic{background:var(--navy);color:#fff;font:800 30px "Shippori Mincho",serif}.sbig.ko em{background:var(--bg);color:var(--pri)}.sbig.ko .arr{color:var(--pri)}
+.subtitle{font-size:13px;color:var(--mut);margin:18px 4px 0;font-weight:700}
+</style>
+<section id="top">
+  <div class="pickS">
+    <button class="sbig en" data-pick="en"><span class="sic">EN</span><span><b>英単語</b><small>ターゲット1900 ・ 1900語</small><em id="pkEn"></em></span><span class="arr">→</span></button>
+    <button class="sbig ko" data-pick="ko"><span class="sic">古</span><span><b>古文単語</b><small>単語・敬語・掛詞・枕詞 ・ 233語</small><em id="pkKo"></em></span><span class="arr">→</span></button>
+  </div>
+  <p class="subtitle">連続学習(英単語・古文単語の合計)</p>
+  <div class="sc" id="sc"></div>
+</section>
+
+<section id="home">
+  <div class="nav"><button class="back" data-top>← 科目をえらぶ</button></div>
+  <div class="tiles">
+    <button class="tile big" id="goQuiz">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="12" width="56" height="48" rx="12" fill="#5cc8ff" opacity=".25"/><rect x="14" y="20" width="44" height="9" rx="4.5" fill="#fff"/><rect x="14" y="34" width="44" height="9" rx="4.5" fill="#fff" opacity=".55"/><rect x="14" y="48" width="44" height="9" rx="4.5" fill="#fff" opacity=".55"/><circle cx="52" cy="24.5" r="7" fill="#4fc983"/><path d="M48.5 24.5l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>クイズ</b><small>範囲を選んで4択か打ち込みで解く</small></span><span class="arr">→</span>
+    </button>
+    <button class="tile" id="goBook">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M10 16c9-4 18-4 26 2v42c-8-6-17-6-26-2z" fill="#1c2f5e"/><path d="M62 16c-9-4-18-4-26 2v42c8-6 17-6 26-2z" fill="#5b86e5"/><rect x="42" y="28" width="14" height="5" rx="2" fill="#5cc8ff"/><rect x="42" y="37" width="12" height="4" rx="2" fill="#fff" opacity=".7"/><rect x="16" y="28" width="14" height="4" rx="2" fill="#fff" opacity=".7"/><rect x="16" y="36" width="12" height="4" rx="2" fill="#fff" opacity=".7"/></svg>
+      <span><b>単語帳</b><small id="tBookS">1900語を一覧で確認・シートで隠して暗記</small></span><span class="arr">→</span>
+    </button>
+  </div>
+  <button class="today" id="tdBtn"><span class="ic" id="tdIc">今</span><span class="tx"><small>今日のひとこと ・ タップで意味</small><b class="wf" id="tdW"></b><span class="ans" id="tdA">ー</span></span></button>
+  <div class="mini"><div><b id="mWeak">0</b><span>苦手の単語</span></div><div><b id="mToday">0</b><span>今日の正解</span></div><div><b id="mBest">0</b><span>最高連続</span></div></div>
+  <p class="hint">苦手の単語は、クイズで間違えるか単語帳の「苦手」ボタンで登録できます。</p>
+</section>
+
+<section id="menu">
+  <div class="nav"><button class="back" data-home>← ホーム</button><span class="t">クイズの設定</span></div>
+  <div class="panel">
+    <h2 class="ph"><i>1</i>セッションを選ぶ(複数OK)</h2>
+    <div class="sess" id="sess"></div>
+    <div class="chips" style="margin-top:10px">
+      <button id="allBtn">全部(1〜1900)</button>
+      <button id="weakBtn">苦手だけ</button>
+    </div>
+  </div>
+  <div class="panel" id="freeP">
+    <h2 class="ph"><i>2</i>自由に範囲を選ぶ</h2>
+    <div class="free">
+      <span>No.</span><input id="from" type="number" inputmode="numeric" min="1" max="1900" value="1" aria-label="開始番号">
+      <span>〜</span><input id="to" type="number" inputmode="numeric" min="1" max="1900" value="100" aria-label="終了番号">
+    </div>
+    <p class="anote" id="freeNote"></p>
+  </div>
+  <div class="two">
+    <div class="panel"><h2 class="ph"><i>3</i>出題数</h2>
+      <div class="chips" id="cnts"><button data-c="10">10問</button><button data-c="20">20問</button><button data-c="50">50問</button><button data-c="0">すべて</button></div></div>
+    <div class="panel"><h2 class="ph"><i>4</i>出題方向</h2>
+      <div class="chips" id="dirs"><button data-d="ej">英 → 日</button><button data-d="je">日 → 英</button></div></div>
+  </div>
+  <div class="panel"><h2 class="ph"><i>5</i>答え方</h2>
+    <div class="chips" id="anss"><button data-a="choice">4択</button><button data-a="type">打ち込む</button></div>
+    <p class="anote" id="anote"></p></div>
+  <button class="go" id="start">スタート</button>
+  <p class="note" id="info"></p>
+</section>
+
+<style>
+#quiz,#result{display:none}
+#quiz{padding-top:18px}
+.top{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--acc));border-radius:5px;transition:width .3s}
+.count{font:800 14px Manrope,sans-serif;white-space:nowrap}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}
+.streak{font-weight:700;color:var(--pri);opacity:0;transition:opacity .2s}.streak.on{opacity:1}
+.card{position:relative;background:var(--paper);border-radius:22px;padding:30px 20px 34px;margin:12px 0 16px;text-align:center;box-shadow:0 14px 34px rgba(20,20,30,.1);overflow:hidden;
+  background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 33px);background-position:0 14px}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(var(--navy),var(--acc))}
+.card::after{content:"";position:absolute;left:28px;top:0;bottom:0;border-left:2px solid rgba(92,200,255,.35)}
+.card.flip{animation:flip .35s ease}
+@keyframes flip{from{transform:perspective(800px) rotateX(14deg) translateY(8px);opacity:.3}}
+.num{display:inline-block;font:800 12px Manrope,sans-serif;color:#fff;background:var(--navy);border-radius:999px;padding:2px 10px}
+.q{position:relative;font-size:clamp(32px,10vw,50px);font-weight:800;line-height:1.15;margin-top:10px;overflow-wrap:anywhere}
+.qpos{font-size:13px;color:var(--mut);margin-top:4px;position:relative}
+body[data-sub=ko] .q.wf{font-size:clamp(26px,8vw,40px);font-weight:800}
+body[data-sub=ko] .opt.wf{font:800 19px "Shippori Mincho",serif}
+body[data-sub=ko] .typer input.wf{font:400 20px "Zen Kaku Gothic New",sans-serif}
+.q.ja{font-size:clamp(22px,6vw,30px);font-weight:900}
+.stamp{position:absolute;right:16px;top:14px;width:58px;height:58px;border-radius:50%;border:3px solid;display:grid;place-items:center;font:900 13px "Zen Kaku Gothic New",sans-serif;transform:rotate(-14deg) scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.stamp.ok{color:var(--ok);transform:rotate(-14deg) scale(1)}.stamp.ng{color:var(--ng);transform:rotate(-14deg) scale(1)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;padding:12px 14px;min-height:58px;border-radius:14px;box-shadow:0 2px 0 var(--line)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);font:800 13px/28px Manrope,sans-serif;text-align:center;color:var(--mut)}
+.opt.wf{font:600 20px Manrope,sans-serif}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.ng{background:var(--ngbg);border-color:var(--ng);animation:shake .35s}.opt.ng .k{background:var(--ng);color:#fff}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.typer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.typer input{font-size:20px;min-height:56px;border-radius:14px;padding:10px 14px;background:var(--paper)}
+.typer input.wf{font:600 22px Manrope,sans-serif}
+.typer input.ngi{border-color:var(--ng);text-decoration:line-through;text-decoration-color:var(--ng)}
+.tgo{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700;border-radius:14px;min-height:56px;padding:0 18px}
+.tgo:disabled{opacity:.4}
+.skip{justify-self:start;margin-top:2px;font-size:14px;min-height:40px;color:var(--mut);background:transparent;border-color:transparent;text-decoration:underline}
+.ansbox{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;gap:2px}
+.ansbox small{font-size:12px;color:var(--mut)}.ansbox b{font-size:20px}
+.ansbox.good{background:var(--okbg);border-color:var(--ok)}.ansbox.good b{color:var(--ok)}
+.ansbox.bad{background:var(--ngbg);border-color:var(--ng)}
+.selfq{margin:10px 0 6px;font-weight:700;text-align:center}
+.selfb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.selfb button{min-height:54px;border-radius:14px;font-weight:700;font-size:17px}
+#selfOk{background:var(--okbg);border-color:var(--ok);color:var(--ok)}#selfNg{background:var(--ngbg);border-color:var(--ng);color:var(--ng)}
+.row{display:flex;gap:10px;margin-top:16px}.row button{flex:1;min-height:52px;border-radius:14px}
+#next{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700;visibility:hidden}
+</style>
+<section id="quiz">
+  <div class="top"><div class="bar"><i id="prog"></i></div><span class="count" id="count"></span></div>
+  <div class="meta"><span id="score"></span><span class="streak" id="streak"></span><button class="sndb" id="sndQ" aria-label="効果音の切り替え"></button></div>
+  <div class="card" id="card"><span class="num" id="qnum"></span><div class="q" id="qword"></div><div class="qpos" id="qpos"></div><div class="stamp" id="stamp"></div></div>
+  <div class="opts" id="opts"></div>
+  <div class="row"><button id="quit">やめる</button><button id="next">次へ</button></div>
+</section>
+
+<style>
+#result{padding-top:18px;position:relative}
+.rcard{background:var(--paper);border-radius:22px;padding:22px 18px;box-shadow:0 14px 34px rgba(20,20,30,.1);text-align:center}
+.ring{width:170px;height:170px;margin:0 auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center}
+.ring b{font:800 46px/1 Manrope,sans-serif}.ring small{color:var(--mut);font:700 14px Manrope,sans-serif}
+#ringArc{transition:stroke-dashoffset 1s ease}
+.rmsg{font-weight:900;font-size:20px;margin:12px 0 2px}
+.rsub{color:var(--mut);font-size:14px;margin:0}
+.lh{font-weight:700;margin:22px 4px 6px;font-size:15px}
+.list{margin:0;padding:0;list-style:none;background:var(--paper);border-radius:18px;overflow:hidden}
+.list li{display:grid;grid-template-columns:3.4em minmax(0,8.5em) minmax(0,1fr);gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.list li:last-child{border-bottom:0}
+.list .n{color:var(--pri);font:800 13px Manrope,sans-serif;padding-top:2px}.list .w{font-weight:800}
+.retry{background:var(--pri)!important;border-color:var(--pri)!important;color:#fff;font-weight:700}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section id="result">
+  <div class="rcard">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--pri)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="c"><b id="rscore"></b><small id="rtotal"></small></div></div>
+    <p class="rmsg" id="rmsg"></p><p class="rsub" id="rsub"></p>
+  </div>
+  <div id="rwrap"><div class="lh">間違えた単語</div><ul class="list" id="rlist"></ul></div>
+  <div class="row"><button id="menuBtn">メニューへ</button><button class="retry" id="retry">間違えた単語だけ</button></div>
+  <div class="conf" id="conf"></div>
+</section>
+
+<style>
+.bar2{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0 8px;margin:0 -4px;padding-inline:4px}
+.search{width:100%;font-size:16px;background:var(--paper)}
+.bfree{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:6px;font-size:14px}
+.bfree input{width:100%;min-height:40px;padding:6px 4px;text-align:center;font:800 17px Manrope,sans-serif}
+.bfree.dim{opacity:.55}.bfree.dim:focus-within{opacity:1}
+.rbox{background:var(--paper);border-radius:18px;box-shadow:0 1px 0 var(--line),0 10px 26px rgba(20,30,60,.08)}
+.rbox summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;min-height:52px}
+.rbox summary::-webkit-details-marker{display:none}
+.rbox summary span{font-size:13px;color:var(--mut);flex:none}.rbox summary b{flex:1;font:800 15px/1.4 Manrope,"Zen Kaku Gothic New",sans-serif;overflow-wrap:anywhere}
+.rbox summary i{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--pri);border-radius:999px;padding:4px 12px;flex:none}
+.rbox[open] summary i{background:var(--mut)}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 14px}
+.bgrid button{font:700 12px Manrope,"Zen Kaku Gothic New",sans-serif;padding:6px 2px;min-height:40px;border-radius:10px}
+@media(min-width:520px){.bgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.rbox .bfree{padding:12px 14px 16px}
+.hs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 4px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.hs button{flex:none;scroll-snap-align:start;font:700 13px Manrope,"Zen Kaku Gothic New",sans-serif;padding:6px 12px;min-height:38px;border-radius:999px}
+.tog{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.tog button{font-size:14px;min-height:38px;padding:6px 12px;border-radius:999px}
+.tog .cnt{margin-left:auto;font-size:13px;color:var(--mut)}
+.words{list-style:none;margin:6px 0 0;padding:0;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.words li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.words li:last-child{border-bottom:0}
+.words .n{font:800 12px Manrope,sans-serif;color:var(--mut);grid-row:span 2}
+.words .w{font:800 19px/1.25 Manrope,sans-serif;overflow-wrap:anywhere}
+.words .ps{display:inline-block;font:500 11px "Zen Kaku Gothic New",sans-serif;color:var(--mut);background:var(--bg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+body[data-sub=ko] .words .w{font-weight:800;font-size:19px;line-height:1.4}
+body[data-sub=ko] .words li{grid-template-columns:3.6em minmax(0,1fr) auto}
+.words .m{grid-column:2;font-size:15px;color:var(--mut);line-height:1.45}
+.acts{grid-row:1/span 2;grid-column:3;display:flex;gap:6px;align-items:center}
+.star{width:36px;min-height:34px;padding:0;border:0;background:transparent;font-size:21px;line-height:1;color:var(--line)}.star.on{color:#f2b134}
+.words .fav{font-size:12px;min-height:34px;padding:4px 10px;border-radius:999px;color:var(--mut)}
+.words .fav.on{background:var(--ng);border-color:var(--ng);color:#fff}
+.sheet{position:relative;border-radius:6px}
+.hideM li:not(.open) .m,.hideW li:not(.open) .w{color:transparent;background:linear-gradient(90deg,var(--navy),#2b4a8f);border-radius:6px;user-select:none}
+.hideM li:not(.open) .m::after,.hideW li:not(.open) .w::after{content:""}
+.empty{padding:30px 14px;text-align:center;color:var(--mut)}
+.qbtn{width:100%;margin-top:14px}
+</style>
+<section id="book">
+  <div class="nav"><button class="back" data-home>← ホーム</button><span class="t">単語帳</span></div>
+  <details class="rbox" id="rbox">
+    <summary><span>範囲</span><b id="bsum"></b><i>変更</i></summary>
+    <div class="bgrid" id="bsess"></div>
+    <div class="bfree" id="bfree"><span>自由に No.</span><input id="bfrom" type="number" inputmode="numeric" min="1" max="1900" aria-label="開始番号"><span>〜</span><input id="bto" type="number" inputmode="numeric" min="1" max="1900" aria-label="終了番号"></div>
+  </details>
+  <div class="bar2">
+    <input class="search" id="q" type="search" placeholder="英単語・意味・番号で検索" aria-label="検索">
+    <div class="tog"><button id="hideM" aria-pressed="false">意味を隠す</button><button id="hideW" aria-pressed="false">英語を隠す</button><button id="shufB" aria-pressed="false">シャッフル</button><button id="reshuf" style="display:none">混ぜ直す</button><span class="cnt" id="bcnt"></span></div>
+  </div>
+  <ul class="words" id="words"></ul>
+  <button class="go qbtn" id="bQuiz">この範囲でクイズ</button>
+</section>
+
+<style>
+#help{display:none}
+.hcard{background:var(--paper);border-radius:20px;padding:18px 18px 8px;margin-top:14px;box-shadow:0 1px 0 var(--line),0 10px 26px rgba(20,30,60,.07)}
+.hcard:first-of-type{margin-top:0}
+.hcard h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px}
+.hcard h3 i{width:30px;height:30px;border-radius:9px;background:var(--pri);color:#fff;display:grid;place-content:center;font:800 14px Manrope,sans-serif;font-style:normal;flex:none}
+.hcard dl{margin:0}
+.hcard dt{font-weight:700;margin-top:12px;color:var(--pri)}
+.hcard dd{margin:2px 0 0;font-size:15px;line-height:1.7}
+.hcard ol{margin:6px 0 12px;padding-left:1.3em;font-size:15px;line-height:1.8}
+.kbd{display:inline-block;font:700 12px Manrope,sans-serif;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;margin:0 1px}
+.hjump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.hjump a{font-size:14px;font-weight:700;color:var(--pri);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none}
+</style>
+<section id="help">
+  <div class="nav"><button class="back" data-home>← ホーム</button><span class="t">使い方</span></div>
+  <div class="hjump"><a href="#h-start" data-j>はじめに</a><a href="#h-quiz" data-j>クイズ</a><a href="#h-book" data-j>単語帳</a><a href="#h-fav" data-j>記録・効果音</a><a href="#h-weak" data-j>苦手リスト</a><a href="#h-note" data-j>注意</a></div>
+  <div class="hcard" id="h-start"><h3><i>1</i>はじめに</h3>
+    <ol><li>最初の画面で<b>英単語(ターゲット1900)</b>か<b>古文単語</b>を選ぶと、その科目のホームに進みます。≡ メニューからも切り替えられます。苦手リストや設定は科目ごとに別々に保存されます。</li><li>科目のホームで「クイズ」か「単語帳」を選びます。「← 科目をえらぶ」で最初の画面に戻ります。</li><li>右上の <b>≡</b> ボタンからも、いつでもホーム・クイズ・単語帳・使い方に移れます。</li><li>最初の画面には連続学習の記録とカレンダー、科目のホームには今日のひとこと・苦手の単語数・今日の正解数・最高連続正解が出ます。</li></ol></div>
+  <div class="hcard" id="h-quiz"><h3><i>Q</i>クイズ</h3><dl>
+    <dt>① セッションを選ぶ</dt><dd>100語ずつのボタンを押して範囲を選びます。<b>複数同時に選べます</b>(もう一度押すと外れます)。「全部」で全範囲、「苦手だけ」で苦手リストから出題。古文単語はパート1〜6(30語ずつ)と敬語・掛詞・枕詞から選べます。</dd>
+    <dt>② 自由に範囲を選ぶ</dt><dd>番号を打ち込むと、その範囲(例:150〜230)から出題します。</dd>
+    <dt>③ 出題数</dt><dd>10問・20問・50問・範囲すべてから選べます。範囲の中からランダムに出ます。</dd>
+    <dt>④ 出題方向</dt><dd>英→日(英単語を見て意味を答える)、日→英(意味を見て英単語を答える)。古文単語では「古文→意味」「意味→古文」になります。</dd>
+    <dt>⑤ 答え方</dt><dd><b>4択</b>:選択肢をタップ。<br><b>打ち込む</b>:日→英はつづりが合えば正解(大文字・小文字は無視)。意味→古文はひらがなで打ち込み、「くっす、くんず」のように形が複数ある語はどれか1つで正解。英→日は「;」で区切られた意味のどれかと一致すれば自動で正解、違うときは正解を見て「○ 合ってた/× 違った」を自分で押します。答えがわからなければ「わからない」。</dd>
+    <dt>結果画面</dt><dd>正答率と間違えた単語の一覧が出ます。「間違えた単語だけ」でそのまま解き直せます。9割以上で紙吹雪!</dd>
+    <dt>パソコンのキーボード</dt><dd>4択は <span class="kbd">1</span>〜<span class="kbd">4</span> で選択、<span class="kbd">Enter</span> で次へ。</dd>
+  </dl></div>
+  <div class="hcard" id="h-book"><h3><i>B</i>単語帳</h3><dl>
+    <dt>範囲</dt><dd>上の「範囲」欄の「変更」を押して選びます。ボタンは複数選択OK、「自由に No.〜」で番号指定もできます。</dd>
+    <dt>検索</dt><dd>英単語・意味・番号のどれでも探せます。</dd>
+    <dt>シートで隠す</dt><dd>「意味を隠す」「英語を隠す」で赤シートのように隠せます。単語をタップすると、その単語だけめくれます。</dd>
+    <dt>シャッフル</dt><dd>並びをバラバラにします。「混ぜ直す」で別の順番に。もう一度押すと番号順に戻ります。</dd>
+    <dt>この範囲でクイズ</dt><dd>いま見ている範囲がクイズの設定に入った状態で移ります。</dd>
+  </dl></div>
+  <div class="hcard" id="h-fav"><h3><i>★</i>記録・効果音</h3><dl>
+    <dt>連続学習</dt><dd>1日に1問でも解くと、その日に炎がつきます。最初の画面で何日連続か、今週の記録、カレンダー(1日に解いた問題数で色が濃くなります)が見られます。その日はじめてクイズを終えると、お祝いの画面が出ます。英単語と古文単語のどちらを解いても記録されます。</dd>
+    <dt>今日のひとこと</dt><dd>科目のホームに毎日ちがう単語が1つ出ます。タップで意味が見られます。</dd>
+    <dt>効果音</dt><dd>正解・不正解・5問/10問連続・結果で音が鳴ります。クイズ画面右上のスピーカーか、≡ メニューでオン/オフできます。</dd>
+  </dl></div>
+  <div class="hcard" id="h-weak"><h3><i>!</i>苦手リスト</h3><dl>
+    <dt>登録</dt><dd>クイズで間違えると自動で入ります。単語帳の「苦手」ボタンでも手動で入れたり外したりできます。</dd>
+    <dt>外れるとき</dt><dd>クイズでその単語に正解すると、自動でリストから外れます。</dd>
+  </dl></div>
+  <div class="hcard" id="h-note"><h3><i>i</i>注意</h3><dl>
+    <dt>記録の保存</dt><dd>苦手リスト・設定・記録は、今使っている端末とブラウザの中だけに保存されます。別の端末とは共有されず、ブラウザのデータを消すとリセットされます。</dd>
+    <dt>訳語</dt><dd>英単語の番号と並びはターゲット1900に合わせていますが、意味は短くまとめた訳なので、単語帳の訳と言い回しが違うことがあります。古文単語は前に作った古文単語アプリと同じデータです(そちらの学習記録は引き継がれません)。</dd>
+  </dl></div>
+</section>
+</div>
+
+<script>
+{
+const EN_RAW=`create|創り出す
+increase|増える;増やす
+improve|改善する;向上させる
+mean|意味する;〜するつもりである
+own|所有する
+include|含む
+consider|よく考える;〜とみなす
+allow|許す;可能にする
+suggest|提案する;示唆する
+produce|生産する;生み出す
+decide|決める
+offer|申し出る;提供する
+require|必要とする;要求する
+share|共有する;分け合う
+store|蓄える;保存する
+tend|〜する傾向がある
+concern|関係する;心配させる
+describe|描写する;説明する
+involve|含む;巻き込む
+reduce|減らす
+design|設計する;意図する
+force|強いる;強制する
+limit|制限する
+bear|耐える;(子を)産む
+affect|影響を及ぼす
+deal|(deal with で)対処する
+avoid|避ける
+relate|関係づける
+realize|気づく;実現する
+encourage|励ます;促す
+compare|比較する;たとえる
+measure|測る
+exist|存在する
+mark|印をつける;示す
+challenge|異議を唱える;挑む
+depend|頼る;〜次第である
+object|反対する
+demand|要求する
+found|設立する
+complete|完成させる;仕上げる
+idea|考え;思いつき
+accord|一致;協定
+company|会社;仲間;同席
+interest|興味;利益;利子
+research|研究;調査
+cause|原因
+reason|理由;理性
+effect|影響;結果
+influence|影響(力)
+situation|状況;立場
+environment|環境
+skill|技能;腕前
+matter|問題;事柄
+view|見解;眺め
+value|価値
+species|(生物の)種
+thought|考え;思考
+knowledge|知識
+memory|記憶(力);思い出
+practice|実践;練習;習慣
+benefit|利益;恩恵
+theory|理論;学説
+issue|問題(点);発行
+experiment|実験
+article|記事;品物
+focus|焦点;中心
+subject|主題;科目;被験者
+project|計画;事業
+quality|質;特質
+role|役割
+term|用語;期間;(複数形で)間柄
+statement|声明;発言
+material|材料;資料
+evidence|証拠
+source|源;情報源
+community|地域社会;共同体
+technology|科学技術
+culture|文化
+appropriate|適切な
+likely|ありそうな;〜しそうな
+possible|可能な;ありうる
+individual|個々の;個人の
+public|公の;公共の
+common|共通の;よくある
+certain|確かな;ある〜
+similar|似ている
+recent|最近の
+major|主要な;大きいほうの
+patient|忍耐強い;患者
+particular|特定の;特別な
+physical|身体の;物質的な
+various|さまざまな
+available|入手できる;利用できる
+native|生まれた土地の;母語の
+political|政治の
+due|〜による;予定で;期限で
+blank|空白の;うつろな
+ancient|古代の
+correct|正しい
+despite|〜にもかかわらず
+notice|気づく
+refer|言及する;参照する
+approach|近づく;取り組む
+wonder|〜かしらと思う;驚く
+imagine|想像する
+recognize|認識する;認める
+solve|解決する
+occur|起こる;思い浮かぶ
+argue|主張する;議論する
+claim|主張する;要求する
+express|表現する
+draw|引く;描く;引き出す
+waste|浪費する
+advance|前進する;進歩させる
+spread|広がる;広げる
+prepare|準備する
+gain|得る;増す
+achieve|達成する
+establish|設立する;確立する
+supply|供給する
+suppose|思う;仮定する
+perform|行う;演じる
+prefer|〜のほうを好む
+determine|決定する
+treat|扱う;治療する
+prove|証明する;〜だとわかる
+apply|申し込む;当てはめる
+mention|言及する
+communicate|意思を伝え合う
+contain|含む
+contact|連絡する
+regard|みなす
+respect|尊敬する
+search|捜す
+connect|つなぐ
+decline|断る;衰える
+prevent|妨げる;防ぐ
+suffer|苦しむ;被る
+survive|生き残る
+publish|出版する;公表する
+opportunity|機会
+task|仕事;課題
+industry|産業;勤勉
+medium|媒体;手段
+economy|経済;節約
+policy|政策;方針
+account|説明;口座
+trade|貿易;取引
+model|模型;手本
+figure|数字;人物;図
+cell|細胞;携帯電話
+image|像;印象
+emotion|感情
+stress|ストレス;強調
+decade|10年間
+range|範囲
+character|性格;登場人物;文字
+advantage|利点
+phrase|句;言い回し
+damage|損害
+impact|影響;衝撃
+method|方法
+resource|資源
+region|地域
+medicine|薬;医学
+detail|詳細
+feature|特徴
+function|機能
+access|利用;接近
+item|品目;項目
+income|収入
+attitude|態度
+site|用地;場所;(ウェブ)サイト
+aspect|側面
+structure|構造
+habit|習慣;癖
+link|つながり
+instance|例;場合
+positive|肯定的な;積極的な
+negative|否定的な
+complex|複雑な
+current|現在の
+mental|精神の
+specific|特定の;具体的な
+significant|重要な;かなりの
+essential|不可欠な;本質的な
+official|公式の
+financial|財政の;金融の
+academic|学問の
+aware|気づいている
+worth|〜の価値がある
+potential|潜在的な
+active|活動的な;積極的な
+digital|デジタルの
+mobile|移動式の
+novel|斬新な;(名)小説
+plastic|プラスチックの
+chemical|化学の
+necessary|必要な
+eventually|結局;最終的に
+identify|特定する;同一視する
+represent|表す;代表する
+indicate|示す
+manage|どうにか〜する;経営する
+attend|出席する;注意を払う
+maintain|維持する;主張する
+survey|調査する;見渡す
+replace|取って代わる;取り替える
+sort|分類する
+conduct|行う;指揮する
+associate|結びつけて考える
+attempt|試みる
+promote|促進する;昇進させる
+earn|稼ぐ;得る
+unite|結合する
+feed|食べ物を与える;養う
+seek|求める;捜す
+observe|観察する;気づく;守る
+reveal|明らかにする
+estimate|見積もる
+reflect|反映する;熟考する
+attract|引きつける
+decrease|減る;減らす
+ignore|無視する
+match|調和する;匹敵する
+define|定義する
+adapt|適応させる;順応する
+contribute|貢献する;寄付する
+exchange|交換する
+display|展示する;示す
+respond|反応する;答える
+hide|隠す;隠れる
+doubt|〜ではないと思う;疑う
+remove|取り除く
+wind|巻く;(道が)曲がりくねる
+assume|思い込む;仮定する
+relax|くつろぐ
+satisfy|満足させる
+desire|強く望む
+succeed|成功する;継承する
+concept|概念
+fashion|流行;方法
+device|装置
+charge|料金;責任;非難
+contrast|対照
+colleague|同僚
+pain|苦痛;(複数形で)苦労
+bill|請求書;法案;紙幣
+content|中身;内容
+section|部分;区域
+audience|聴衆;観客
+surface|表面
+crop|作物
+topic|話題
+technique|技術
+status|地位
+option|選択肢
+reward|報酬
+race|人種;競走
+crime|犯罪
+conflict|対立;紛争
+struggle|闘い;奮闘
+context|文脈;状況
+debate|討論
+fuel|燃料
+pollution|汚染
+trend|傾向
+balance|均衡
+traffic|交通(量)
+strategy|戦略
+basis|基礎;根拠
+consequence|結果;重要性
+aim|目的
+ancestor|祖先
+gene|遺伝子
+track|跡;線路;走路
+revolution|革命;回転
+progress|進歩
+cognitive|認知の
+ideal|理想的な
+efficient|効率的な
+universal|普遍的な;全世界の
+vast|広大な;膨大な
+extra|余分の
+entire|全体の
+familiar|よく知られた;精通している
+obvious|明らかな
+moral|道徳の
+ordinary|普通の
+equal|等しい;平等な
+previous|以前の
+false|誤った;偽の
+rare|まれな
+legal|法律の;合法の
+independent|独立した
+extreme|極端な
+actual|実際の
+willing|〜するのをいとわない
+urban|都市の
+whereas|〜であるのに対して
+predict|予測する
+examine|調べる;診察する
+trust|信頼する
+stick|突き刺す;くっつく
+emerge|現れる
+vary|異なる;変わる
+release|解放する;公開する
+divide|分ける
+enable|可能にする
+judge|判断する
+rely|頼る
+engage|従事させる;引きつける
+shift|移す;変わる
+adopt|採用する;養子にする
+acquire|習得する;獲得する
+expand|拡大する
+refuse|拒む
+strike|打つ;(考えが)浮かぶ
+repeat|繰り返す
+consume|消費する
+confuse|混同する;困惑させる
+select|選ぶ
+evolve|進化する;発展する
+convince|納得させる;確信させる
+recall|思い出す
+destroy|破壊する
+preserve|保存する;保護する
+organize|組織する;準備する
+warn|警告する
+address|取り組む;演説する
+operate|操作する;作動する;手術する
+participate|参加する
+surround|囲む
+flow|流れる
+bore|退屈させる
+complain|不平を言う
+host|主催する
+combine|結合させる
+extend|延長する;広げる
+appreciate|正しく理解する;感謝する
+target|標的;目標
+element|要素
+principle|原理;原則
+phenomenon|現象
+atmosphere|雰囲気;大気
+origin|起源
+personality|個性;性格
+capacity|能力;容量
+profit|利益
+circumstance|状況;事情
+manner|方法;(複数形で)行儀
+threat|脅威
+resident|住民
+wealth|富
+institution|機関;制度
+authority|権威;当局
+vote|投票
+sight|光景;視力
+campaign|運動
+fund|資金;基金
+web|クモの巣;ウェブ
+symbol|象徴;記号
+analysis|分析
+version|版;(〜の)型
+perspective|観点;遠近法
+crisis|危機
+disaster|災害
+lecture|講義
+psychology|心理学
+gender|(社会的)性
+custom|慣習;(複数形で)税関
+court|法廷;中庭;コート
+desert|砂漠
+soil|土壌
+agriculture|農業
+fossil|化石
+document|文書
+vocabulary|語彙
+intelligent|知能の高い
+conscious|意識している
+capable|能力がある
+accurate|正確な
+fundamental|基本的な
+artificial|人工の
+firm|堅い;断固とした
+overall|全体的な
+rural|田舎の
+military|軍の
+nuclear|核の
+biological|生物学の
+constant|絶え間ない;一定の
+severe|厳しい;深刻な
+visual|視覚の
+enormous|莫大な
+convenient|便利な
+domestic|家庭の;国内の
+mass|大量の;大衆の
+typical|典型的な
+overseas|海外の
+nevertheless|それにもかかわらず
+demonstrate|証明する;実演する
+behave|振る舞う
+educate|教育する
+purchase|購入する
+recommend|勧める
+admit|認める
+generate|生み出す
+explore|探検する;探究する
+amaze|びっくりさせる
+tear|引き裂く
+settle|解決する;定住する
+afford|〜する余裕がある
+conclude|結論を下す
+advertise|宣伝する
+encounter|出くわす
+remind|思い出させる
+locate|位置を突き止める;置く
+aid|援助する
+bite|かむ
+deliver|配達する;(演説を)する
+perceive|知覚する;気づく
+distinguish|区別する
+imply|ほのめかす
+handle|扱う;処理する
+praise|ほめる
+appeal|訴える;興味を引く
+insist|主張する;要求する
+compete|競争する
+rank|位置する;格付けする
+deny|否定する
+reject|拒絶する
+intend|意図する
+expose|さらす
+favor|好む;支持する
+inspire|奮い立たせる;着想を与える
+propose|提案する;結婚を申し込む
+spell|つづる
+breathe|呼吸する
+repair|修理する
+consist|(of で)成る;(in で)ある
+comment|論評
+instruction|指示;教育
+religion|宗教
+neighborhood|近所;地域
+laboratory|実験室
+presence|存在;出席
+confidence|自信;信頼
+harm|害
+instrument|器具;楽器
+category|範疇;部類
+capital|首都;資本;大文字
+outcome|結果
+notion|考え;観念
+review|再検討;批評
+trait|特性
+diversity|多様性
+victim|犠牲者
+occasion|場合;機会;行事
+facility|施設;才能
+stock|在庫;株
+conference|会議
+humanity|人類;人間性
+dialect|方言
+proportion|割合
+tip|先端;助言;チップ
+lawyer|弁護士
+stuff|物;こと
+comfort|快適さ;慰め
+philosophy|哲学
+mammal|哺乳動物
+quantity|量
+landscape|風景
+tribe|部族
+organ|臓器;オルガン
+trial|試み;裁判
+norm|規範;標準
+code|規範;暗号
+substance|物質
+multiple|多数の;多様な
+numerous|非常に多くの
+narrow|狭い
+widespread|広範囲にわたる
+sufficient|十分な
+proper|適切な
+linguistic|言語の
+annual|年1回の;毎年の
+contemporary|現代の;同時代の
+contrary|反対の
+strict|厳しい
+civil|市民の;民間の
+odd|奇妙な;奇数の
+unknown|未知の
+superior|よりすぐれた
+sensitive|敏感な
+violent|暴力的な
+virtual|仮想の;事実上の
+regardless|(of で)〜にかかわらず
+immediate|即座の;直接の
+crucial|決定的に重要な
+somewhat|いくぶん
+interpret|解釈する;通訳する
+translate|翻訳する
+concentrate|集中する
+request|要請する
+criticize|批判する
+overcome|克服する
+obtain|得る
+inform|知らせる
+ensure|確実にする
+announce|発表する
+grant|与える;認める
+freeze|凍る
+oppose|反対する
+differ|異なる
+hate|嫌う
+emphasize|強調する
+employ|雇う;用いる
+credit|(功績を)認める;信じる
+transform|変える
+construct|建設する;組み立てる
+arise|生じる
+beat|打ち負かす;たたく
+regret|後悔する
+alter|変える
+absorb|吸収する;夢中にさせる
+disappoint|失望させる
+cure|治す
+transport|輸送する
+rush|急ぐ
+hang|掛ける;ぶら下がる
+blame|責める
+ban|禁止する
+fascinate|魅了する
+recover|回復する
+celebrate|祝う
+manufacture|製造する
+interact|交流する;相互に作用する
+arrange|手配する;並べる
+adjust|調整する;順応する
+confirm|確認する
+insight|洞察(力)
+innovation|革新
+budget|予算
+fee|料金;謝礼
+expense|費用
+debt|借金
+loan|貸付金;ローン
+duty|義務;関税
+alarm|警報;不安
+emergency|緊急事態
+democracy|民主主義
+minister|大臣;牧師
+fellow|仲間;男
+candidate|候補者
+corporation|法人;企業
+stereotype|固定観念
+route|道筋
+disorder|障害;混乱
+depression|憂うつ;不況
+weapon|武器
+immigration|(外国からの)移住
+barrier|障壁
+disadvantage|不利な点
+mood|気分
+motion|動き;動議
+routine|決まった手順;日課
+discipline|規律;訓練
+myth|神話;作り話
+hypothesis|仮説
+physician|医者(内科医)
+client|依頼人;顧客
+colony|植民地;群れ
+statistics|統計(学)
+grain|穀物;粒
+ingredient|材料;成分
+treasure|宝物
+contract|契約
+welfare|福祉;幸福
+prime|主要な;最も重要な
+curious|好奇心の強い;奇妙な
+dramatic|劇的な
+distinct|異なる;はっきりした
+anxious|心配して;切望して
+vital|極めて重要な;生命の
+conventional|従来の;型にはまった
+abstract|抽象的な
+minor|小さいほうの;重要でない
+extraordinary|並外れた
+stable|安定した
+flexible|柔軟な
+brief|短時間の;簡潔な
+aggressive|攻撃的な;積極的な
+visible|目に見える
+unexpected|予期しない
+ethnic|民族の
+alien|外国の;異質な
+initial|最初の
+exact|正確な;まさにその
+precise|精密な;ちょうどの
+latter|後者の
+commit|(罪を)犯す;委ねる
+stimulate|刺激する
+enhance|高める
+pursue|追求する
+react|反応する
+disagree|意見が合わない
+stare|じっと見つめる
+abandon|捨てる;断念する
+quit|やめる
+capture|捕らえる
+transfer|移す;乗り換える
+bother|悩ませる;わざわざ〜する
+persuade|説得する
+rent|賃借りする;賃貸しする
+breed|繁殖する;育てる
+invest|投資する
+reserve|予約する;取っておく
+trace|たどる;跡を追う
+illustrate|説明する;例証する
+advise|助言する
+convey|伝える;運ぶ
+attach|付ける;添付する
+stretch|伸ばす;広がる
+puzzle|当惑させる
+disturb|邪魔をする;乱す
+crash|衝突する;墜落する
+cope|うまく対処する
+permit|許可する
+impress|感銘を与える
+suspect|〜ではないかと思う;疑う
+upset|動揺させる;ひっくり返す
+frighten|怖がらせる
+import|輸入する
+export|輸出する
+investigate|調査する
+monitor|監視する
+calculate|計算する
+eliminate|取り除く
+ease|和らげる
+launch|開始する;打ち上げる
+sequence|連続;順序
+therapy|治療;療法
+symptom|症状;兆候
+incident|出来事;事件
+witness|目撃者;証人
+sum|総額;合計
+burden|負担;重荷
+tone|口調;音色
+honor|名誉;光栄
+award|賞
+priority|優先事項
+logic|論理
+minimum|最小限
+exception|例外
+clue|手がかり
+bond|絆;債券
+virus|ウイルス
+surgery|手術;外科
+insurance|保険
+frame|枠;骨組み
+shelter|避難所;住まい
+territory|領土;縄張り
+boundary|境界
+habitat|生息地
+district|地区
+conservation|(自然)保護;保存
+harvest|収穫
+predator|捕食者
+trap|わな
+trick|策略;こつ;いたずら
+fault|責任;欠点
+discount|割引
+bias|偏見;偏り
+cooperation|協力
+patent|特許
+dialogue|対話
+component|構成要素;部品
+reputation|評判
+verbal|言葉の;口頭の
+internal|内部の;国内の
+solid|固体の;頑丈な
+remote|遠く離れた;遠隔の
+principal|主要な
+sophisticated|洗練された;精巧な
+equivalent|同等の
+rational|理性的な;合理的な
+relevant|関連のある
+absolute|絶対的な;完全な
+frequent|頻繁な
+permanent|永続的な
+intense|強烈な;激しい
+meaningful|意味のある
+evil|邪悪な
+extinct|絶滅した
+random|無作為の
+raw|生の;未加工の
+rude|無礼な
+mere|ほんの;単なる
+tropical|熱帯の
+forth|前へ;先へ
+possess|所有する
+dominate|支配する
+guarantee|保証する
+melt|溶ける
+embarrass|恥ずかしい思いをさせる
+discourage|やる気をなくさせる;思いとどまらせる
+detect|見つける;感知する
+devote|捧げる
+urge|強く促す
+lend|貸す
+restrict|制限する
+isolate|孤立させる
+accompany|同行する;伴う
+exhaust|疲れさせる;使い果たす
+annoy|いらいらさせる
+endanger|危険にさらす
+acknowledge|認める
+admire|称賛する;感心する
+evaluate|評価する
+declare|宣言する;申告する
+secure|確保する;守る
+specialize|専門にする
+attribute|(原因を)〜に帰する
+pretend|ふりをする
+bury|埋める;埋葬する
+reverse|逆にする
+resist|抵抗する;我慢する
+scare|怖がらせる
+imitate|まねる
+assist|手伝う
+resemble|似ている
+retire|引退する
+neglect|怠る;無視する
+collapse|崩壊する
+reform|改革する
+protest|抗議する
+owe|借りている;〜のおかげである
+sustain|維持する;支える
+assign|割り当てる
+accomplish|成し遂げる
+wisdom|知恵
+literacy|読み書きの能力
+heritage|遺産
+mission|使命;任務
+license|免許
+elite|エリート
+layer|層
+motor|モーター
+protein|タンパク質
+profession|(専門的)職業
+editor|編集者
+agent|代理人;薬剤
+globe|地球;球体
+haven|避難所;安息の地
+row|列
+sacrifice|犠牲
+means|手段;資力
+session|集まり;会期
+league|連盟
+contest|競争;コンテスト
+guard|警備員;見張り
+opponent|対戦相手;反対者
+glance|ちらりと見ること
+divorce|離婚
+tissue|(生物の)組織;ティッシュ
+liquid|液体
+inequality|不平等
+prejudice|偏見
+justice|正義;公正
+guideline|指針
+platform|(駅の)ホーム;演壇;基盤
+sector|部門;分野
+channel|経路;海峡;チャンネル
+glacier|氷河
+primate|霊長類
+usage|使用法;語法
+fortune|財産;運
+correlation|相関関係
+artistic|芸術的な
+literary|文学の
+classic|典型的な;第一級の
+liberal|自由主義の;寛大な
+concrete|具体的な
+slight|わずかな
+federal|連邦の
+primitive|原始的な
+unfamiliar|なじみのない
+subtle|微妙な;かすかな
+plain|明白な;質素な
+marine|海の
+apparent|明らかな;見かけの
+reluctant|気が進まない
+temporary|一時的な
+guilty|有罪の;罪の意識がある
+royal|王の
+pure|純粋な
+incredible|信じられない
+eager|熱望して
+adequate|十分な;適切な
+via|〜経由で;〜によって
+assess|評価する
+approve|承認する;賛成する
+remark|述べる
+pose|(問題を)引き起こす;提起する
+yield|生み出す;屈する
+exhibit|展示する;示す
+distribute|分配する
+command|命じる;見渡す
+occupy|占める;占領する
+pop|ポンと鳴る;ひょいと現れる
+pile|積み重ねる
+greet|挨拶する;迎える
+apologize|謝る
+frustrate|不満を抱かせる;挫折させる
+relieve|和らげる;安心させる
+derive|引き出す;由来する
+deserve|〜に値する
+peer|じっと見る
+defeat|打ち負かす
+convert|変える;転換する
+wed|結婚する
+delight|喜ばせる
+boost|押し上げる;高める
+endure|耐える;持ちこたえる
+correspond|一致する;文通する
+impose|課す;押しつける
+rescue|救助する
+resolve|解決する;決心する
+register|登録する
+interrupt|邪魔をする;中断する
+rid|(rid A of B で)取り除く
+prohibit|禁止する
+compose|構成する;作曲する
+misunderstand|誤解する
+punish|罰する
+ruin|台無しにする;破滅させる
+defend|守る;弁護する
+embrace|受け入れる;抱きしめる
+modify|修正する
+qualify|資格を与える
+passion|情熱
+enthusiasm|熱意
+phase|段階;側面
+mode|様式;方法
+span|期間;幅
+gravity|重力;重大さ
+orbit|軌道
+asteroid|小惑星
+core|核心;中心部
+soul|魂
+nerve|神経;度胸
+infection|感染(症)
+mall|ショッピングモール
+grocery|食料雑貨(店)
+humor|ユーモア
+instinct|本能
+faith|信頼;信仰
+courage|勇気
+incentive|動機;刺激
+prospect|見込み;展望
+obstacle|障害
+architecture|建築
+stem|茎;幹
+illusion|錯覚;幻想
+discrimination|差別;区別
+shame|恥;残念なこと
+drought|干ばつ
+flavor|風味
+portion|部分;分け前
+recipe|調理法;秘訣
+luxury|ぜいたく(品)
+chip|かけら;(電子)チップ
+ritual|儀式;習慣的行為
+sake|(for the sake of で)ため;利益
+prefecture|県
+council|議会;評議会
+administration|管理;政権
+curriculum|教育課程
+precious|貴重な
+generous|気前のよい;寛大な
+casual|何気ない;打ち解けた
+optimistic|楽観的な
+rough|粗い;おおよその
+unpleasant|不快な
+Arctic|北極の
+ultimate|究極の;最終的な
+deaf|耳が聞こえない
+genuine|本物の
+manual|手の;肉体労働の
+mechanical|機械の;機械的な
+instant|即座の
+spare|予備の;空いている
+immune|免疫の;免れて
+harsh|厳しい;過酷な
+collective|集団の;共同の
+inevitable|避けられない
+profound|深い;重大な
+steady|着実な;安定した
+mature|成熟した
+likewise|同様に
+chase|追いかける
+sue|訴える
+gaze|じっと見つめる
+slip|滑る;そっと動く
+load|積む
+overwhelm|圧倒する
+wander|歩き回る
+float|浮かぶ
+pour|注ぐ
+substitute|代わりに用いる
+pronounce|発音する
+shrink|縮む
+restore|回復させる;修復する
+trigger|引き起こす
+grab|つかむ
+retain|保持する
+reproduce|繁殖する;再現する
+bob|ひょいと動く;上下に揺れる
+entertain|楽しませる
+interfere|干渉する;妨げる
+cultivate|耕す;養う
+underlie|根底にある
+anticipate|予期する
+justify|正当化する
+regulate|規制する;調整する
+scan|ざっと見る;精査する
+classify|分類する
+submit|提出する;服従する
+pause|一時停止する
+lean|寄りかかる;傾く
+bump|ぶつかる
+fold|折りたたむ
+hesitate|ためらう
+pump|(ポンプで)くむ;送り込む
+mount|増える;登る;取り付ける
+exceed|超える
+undergo|経験する;受ける
+confront|立ち向かう;直面させる
+consult|相談する;調べる
+fulfill|果たす;満たす
+privilege|特権
+formation|形成
+dimension|側面;次元
+neuron|ニューロン;神経細胞
+sensation|感覚;大評判
+chart|図表
+geography|地理(学)
+panel|委員会;パネル
+semester|学期
+workforce|労働力;全従業員
+mill|製粉所;工場
+abuse|乱用;虐待
+vice|悪徳;副〜
+fate|運命
+tragedy|悲劇
+scenario|筋書き;想定
+allergy|アレルギー
+wound|傷
+antibiotic|抗生物質
+vaccine|ワクチン
+metaphor|隠喩;比喩
+folk|人々
+fare|運賃
+transition|移行;変遷
+maximum|最大限
+galaxy|銀河
+mineral|鉱物;ミネラル
+skeleton|骨格
+counterpart|相当するもの
+stroke|脳卒中;一撃;一筆
+pedestrian|歩行者
+trail|小道;跡
+ecology|生態(学)
+sibling|兄弟姉妹
+ratio|比率
+mixture|混合(物)
+charm|魅力
+ambition|野心;大望
+prominent|著名な;目立つ
+radical|根本的な;過激な
+prompt|即座の
+informal|形式ばらない
+mutual|相互の
+neutral|中立の
+alert|油断のない
+magnetic|磁気の;磁石の
+polar|極地の
+fluent|流ちょうな
+external|外部の
+passive|受動的な
+awful|ひどい
+unrelated|無関係の
+cruel|残酷な
+fake|偽の
+vulnerable|傷つきやすい;弱い
+urgent|緊急の
+spiritual|精神的な;霊的な
+modest|控えめな;適度な
+keen|熱心な;鋭い
+nonetheless|それにもかかわらず
+negotiate|交渉する
+grasp|把握する;つかむ
+donate|寄付する
+arrest|逮捕する
+crack|ひびが入る;割る
+tap|軽くたたく;(資源を)利用する
+split|分裂させる;分ける
+forecast|予報する
+exclude|除外する
+overlook|見落とす;見渡す
+burst|破裂する;突然〜しだす
+heal|治す;癒える
+forbid|禁じる
+install|設置する;インストールする
+diminish|減少する
+cite|引用する;言及する
+quote|引用する
+dispute|異議を唱える;論争する
+highlight|強調する
+distract|(注意を)そらす
+cheat|だます;不正をする
+foster|促進する;育てる
+obey|従う
+bend|曲げる;曲がる
+deprive|奪う
+govern|統治する
+log|記録する
+transmit|伝える;送信する
+bully|いじめる
+leap|跳ぶ
+astonish|ひどく驚かせる
+thrill|ぞくぞくさせる
+nod|うなずく
+bow|お辞儀をする
+blend|混ぜる
+complicate|複雑にする
+pitch|投げる;(テントを)張る
+persist|固執する;持続する
+dedicate|捧げる
+equip|装備させる
+premise|前提
+input|入力;意見
+merit|長所;価値
+sympathy|同情;共感
+compliment|褒め言葉
+infrastructure|インフラ;社会基盤
+ray|光線
+distress|苦悩;困窮
+joint|関節;継ぎ目
+expedition|遠征(隊);探検
+adolescent|青年;若者
+shade|日陰;色合い
+jury|陪審(員団)
+ethic|倫理;道徳
+penalty|刑罰;罰金
+faculty|能力;学部;教授陣
+scheme|計画;体系
+nutrition|栄養
+particle|粒子
+molecule|分子
+nationality|国籍
+poll|世論調査;投票
+clinic|診療所
+dementia|認知症
+fatigue|疲労
+dilemma|板ばさみ;ジレンマ
+queue|(順番待ちの)列
+curve|曲線;カーブ
+narrative|物語;話術
+fingerprint|指紋
+file|書類;ファイル
+wilderness|荒野
+pesticide|殺虫剤;農薬
+panic|恐慌;パニック
+fabric|織物;構造
+fantasy|空想
+fancy|空想;好み
+virtue|美徳;長所
+grateful|感謝している
+valid|妥当な;有効な
+elaborate|入念な;精巧な
+moderate|適度な;穏健な
+dynamic|活動的な;動的な
+brave|勇敢な
+brilliant|見事な;光り輝く
+tremendous|とてつもない
+oral|口の;口頭の
+innocent|無罪の;無邪気な
+subsequent|その後の
+shallow|浅い
+indifferent|無関心な
+inferior|劣った
+awkward|気まずい;不器用な
+obese|肥満の
+pregnant|妊娠した
+intimate|親密な
+medieval|中世の
+sacred|神聖な
+simultaneously|同時に
+versus|〜対…
+proceed|進む;続ける
+orient|向ける;順応させる
+surf|ネットを見て回る;波に乗る
+filter|ろ過する;選別する
+bind|縛る;拘束する
+resort|(resort to で)頼る
+reinforce|強化する
+accumulate|蓄積する
+bet|賭ける
+advocate|主張する;擁護する
+constitute|構成する
+undertake|引き受ける
+grip|握る;心をつかむ
+dismiss|退ける;解雇する
+fade|薄れる;消えていく
+conceal|隠す
+chew|かむ
+swallow|飲み込む
+seal|封をする
+migrate|移住する;渡る
+exaggerate|誇張する
+accuse|非難する;告発する
+vanish|消える
+polish|磨く
+wipe|ふく
+sweep|掃く;押し流す
+mislead|誤解させる
+spoil|台無しにする;甘やかす
+compound|悪化させる;混ぜ合わせる
+explode|爆発する
+disgust|むかつかせる
+commute|通勤する;通学する
+decorate|飾る
+postpone|延期する
+cease|やめる;終わる
+compromise|妥協する;損なう
+elect|選挙で選ぶ
+extract|抽出する;引き出す
+inherit|相続する;受け継ぐ
+rear|育てる
+empathy|共感
+cue|合図;手がかり
+enterprise|企業;事業
+output|生産(高);出力
+congress|議会;会議
+millennium|千年間
+mankind|人類
+Muslim|イスラム教徒
+estate|地所;財産
+landmine|地雷
+caution|用心;警告
+controversy|論争
+consensus|総意;合意
+retail|小売り
+fiber|繊維
+scent|香り;におい
+beverage|飲み物
+supplement|補足;栄養補助食品
+diabetes|糖尿病
+province|州;省;分野
+reef|岩礁;サンゴ礁
+microbe|微生物
+excess|超過;過剰
+gallery|美術館;画廊
+fame|名声
+deadline|締め切り
+undergraduate|学部生
+slavery|奴隷制
+prey|獲物
+mess|散らかった状態;混乱
+recession|景気後退
+retreat|後退;隠れ家
+grave|墓
+column|円柱;コラム
+scenery|風景
+plot|筋;陰謀;区画
+sculpture|彫刻
+tablet|錠剤;タブレット
+dense|密集した;濃い
+exotic|異国風の
+acid|酸性の
+bitter|苦い;つらい
+sensible|分別のある
+noble|高貴な;気高い
+vague|あいまいな
+parallel|平行の;類似した
+tense|緊張した
+vertical|垂直の
+indigenous|先住の;土着の
+aboriginal|先住民の
+seasonal|季節の
+abundant|豊富な
+hybrid|混成の;ハイブリッドの
+irrelevant|無関係な
+ridiculous|ばかげた
+fairy|妖精の
+sensory|感覚の
+chronic|慢性の
+voluntary|自発的な
+inclined|〜したいと思う;〜の傾向がある
+infer|推論する
+esteem|尊重する
+tackle|取り組む
+venture|思い切って〜する
+accelerate|加速する
+accustom|慣れさせる
+amuse|楽しませる
+flourish|繁栄する
+thrive|繁栄する;よく育つ
+nurture|育てる
+click|クリックする;カチッと鳴る
+spin|回転する
+clip|切り取る;留める
+drag|引きずる
+cast|投げかける;配役する
+scatter|まき散らす
+tempt|誘惑する
+withdraw|撤退する;引き出す
+yawn|あくびをする
+blink|まばたきする
+dye|染める
+spill|こぼす
+irritate|いらいらさせる
+insult|侮辱する
+enforce|施行する;強いる
+rob|奪う
+drain|排水する;消耗させる
+suspend|一時停止する;つるす
+drift|漂う
+forgive|許す
+revise|改訂する;修正する
+recruit|募集する;採用する
+twist|ねじる
+crush|押しつぶす
+pin|ピンで留める
+uncover|明らかにする;暴く
+exploit|利用する;搾取する
+implement|実行する
+integrate|統合する
+incorporate|取り入れる
+profile|輪郭;人物紹介
+appetite|食欲;欲求
+impulse|衝動
+script|台本
+anniversary|記念日
+pension|年金
+temper|気質;かんしゃく
+cortex|(大脳)皮質
+syndrome|症候群
+chamber|部屋;議院
+utility|公益事業;有用性
+cattle|牛
+herd|群れ
+fluid|流動体
+pity|哀れみ;残念なこと
+priest|聖職者
+acquaintance|知人;面識
+offspring|子孫;子
+famine|飢饉
+deforestation|森林破壊
+jail|刑務所
+commodity|商品;産物
+format|形式
+recipient|受取人
+drill|反復練習;ドリル
+inability|できないこと;無能
+republic|共和国
+combat|戦闘
+debris|がれき;破片
+bug|虫;(プログラムの)誤り
+fraction|ほんの一部;分数
+index|指標;索引
+intuition|直観
+motive|動機
+consent|同意
+hierarchy|階層
+monument|記念碑
+asset|資産;強み
+decent|きちんとした;まともな
+competent|有能な
+straightforward|簡単な;率直な
+cosmetic|化粧用の;表面的な
+delicate|繊細な;扱いにくい
+interior|内部の
+transparent|透明な
+aesthetic|美的な
+deliberate|意図的な;慎重な
+demographic|人口統計の
+prehistoric|有史以前の
+innate|生まれつきの
+mild|穏やかな
+toxic|有毒な
+ashamed|恥じて
+humble|謙虚な;質素な
+peculiar|奇妙な;特有の
+steep|険しい;急激な
+trivial|ささいな
+magnificent|壮大な
+wireless|無線の
+ongoing|進行中の
+assure|保証する;安心させる
+precede|先行する
+revive|生き返らせる;復活させる
+compel|強いる
+blossom|花が咲く
+terrify|怖がらせる
+violate|違反する;侵害する
+suppress|抑える;鎮圧する
+deceive|だます
+manipulate|操作する;操る
+starve|飢える
+flee|逃げる
+whisper|ささやく
+yell|叫ぶ
+deposit|預ける;堆積させる
+confine|閉じ込める;限定する
+swing|揺れる;揺らす
+prolong|延長する
+depict|描く
+outline|概要を述べる
+shed|流す;落とす
+emit|放出する
+renew|更新する
+utilize|利用する
+assert|断言する
+strain|緊張させる;酷使する
+strive|努力する
+dare|あえて〜する
+boast|自慢する
+startle|びっくりさせる
+offend|気分を害する
+compute|計算する
+assemble|集める;組み立てる
+worsen|悪化させる
+flip|はじく;ひっくり返す
+rub|こする
+descend|降りる;下る
+compensate|補う;償う
+comprise|成る;構成する
+prevail|普及している;勝る
+quest|探求
+dignity|尊厳
+criterion|基準
+paradox|逆説
+parliament|議会
+legislation|法律;立法
+agenda|議題
+mainstream|主流
+troop|軍隊;群れ
+epidemic|流行病
+outbreak|発生;勃発
+chaos|混沌
+nightmare|悪夢
+horror|恐怖
+cluster|集団;房
+pollen|花粉
+hive|ミツバチの巣
+irrigation|灌漑
+dose|(薬の)服用量
+suicide|自殺
+feast|祝宴;ごちそう
+cuisine|料理(法)
+rumor|うわさ
+proverb|ことわざ
+signature|署名
+formula|公式;方式
+tuition|授業料;授業
+intake|摂取(量)
+spectrum|範囲;スペクトル
+kidney|腎臓
+gear|歯車;用具
+aisle|通路
+grief|深い悲しみ
+destiny|運命
+skull|頭蓋骨
+tomb|墓
+monk|修道士;僧
+worship|崇拝;礼拝
+outstanding|傑出した;未払いの
+unprecedented|前例のない
+infinite|無限の
+worthwhile|やりがいのある
+indispensable|不可欠な
+compulsory|義務的な;強制的な
+probable|ありそうな
+ambiguous|あいまいな
+obscure|不明瞭な;無名の
+skeptical|懐疑的な
+fragile|壊れやすい
+static|静的な
+gradual|徐々の
+vocal|声の;率直に意見を言う
+vivid|鮮やかな;生き生きとした
+imperial|帝国の
+hostile|敵意のある
+superficial|表面的な
+scarce|乏しい
+gross|総計の;ひどい
+inherent|固有の
+notable|注目すべき
+update|更新する
+refresh|元気づける;更新する
+bloom|花が咲く
+conquer|征服する;克服する
+induce|引き起こす;説得する
+attain|達成する
+spray|吹きかける
+retrieve|取り戻す;検索する
+portray|描く
+scratch|引っかく
+designate|指定する
+contradict|矛盾する;反論する
+sigh|ため息をつく
+disrupt|混乱させる;妨げる
+depart|出発する
+navigate|進路をとる;操縦する
+beg|懇願する
+inhabit|住む
+diagnose|診断する
+comprehend|理解する
+oblige|余儀なくさせる
+cram|詰め込む
+flock|群がる
+underestimate|過小評価する
+clarify|明確にする
+spark|引き起こす
+seize|つかむ;奪う
+soar|急上昇する
+glow|光を放つ;輝く
+disguise|変装させる;隠す
+distort|ゆがめる
+undermine|損なう;弱める
+abolish|廃止する
+strip|はぎ取る;奪う
+dispose|(dispose of で)処分する
+dump|捨てる
+weave|織る
+refine|洗練する;精製する
+enrich|豊かにする
+coordinate|調整する;まとめる
+headline|見出し
+internship|実習;インターンシップ
+outlet|はけ口;直販店;コンセント
+remedy|治療(法);解決策
+pill|錠剤
+reception|歓迎会;受付;受信
+transaction|取引
+mutation|突然変異
+dairy|乳製品
+compassion|思いやり
+posture|姿勢
+curse|呪い
+funeral|葬式
+census|国勢調査
+encyclopedia|百科事典
+cereal|穀物;シリアル
+fragment|破片;断片
+patch|当て布;小区画
+rubbish|ごみ;くだらないこと
+maze|迷路
+outlook|見通し;見解
+breakthrough|大発見;突破口
+triumph|勝利;大成功
+ally|同盟国;味方
+spectator|観客
+sphere|球;領域
+county|郡;州
+behalf|(on behalf of で)代わりに;ため
+interval|間隔
+circulation|循環;発行部数
+blade|刃
+theft|盗み
+vacuum|真空;空白
+collision|衝突
+bargain|お買い得品;取引
+landmark|目印;画期的な出来事
+revenue|歳入;収入
+treaty|条約
+supreme|最高の
+thorough|徹底的な
+naked|裸の
+sincere|誠実な
+tame|飼いならされた
+insufficient|不十分な
+dim|薄暗い;ぼんやりした
+acute|鋭い;急性の
+disabled|障害のある
+metropolitan|大都市の
+monetary|金銭の;通貨の
+alternate|交互の;代わりの
+partial|部分的な;不公平な
+divine|神の;神聖な
+drastic|徹底的な;思い切った
+fierce|激しい;どう猛な
+sole|唯一の
+spontaneous|自発的な;自然発生的な
+spatial|空間の
+neat|きちんとした
+tidy|整頓された
+loyal|忠実な
+bless|祝福する
+regain|取り戻す
+conform|従う;一致する
+enroll|入学する;登録する
+entitle|権利を与える
+halt|止める;止まる
+provoke|引き起こす;怒らせる
+invade|侵略する
+squeeze|絞る;押し込む
+crawl|はう
+digest|消化する
+utter|(声を)発する
+refrain|控える
+populate|住む;居住させる
+accommodate|収容する;適応させる
+steer|操縦する;導く
+drown|おぼれ死ぬ
+dip|ちょっと浸す
+soak|浸す;びしょぬれにする
+stir|かき混ぜる;かき立てる
+transplant|移植する
+reassure|安心させる
+resume|再開する
+speculate|推測する;投機する
+surpass|上回る
+appoint|任命する;指定する
+intrigue|興味をそそる
+decay|腐る;衰える
+contaminate|汚染する
+swell|膨らむ
+delete|削除する
+tolerate|我慢する;許容する
+envy|うらやむ
+pray|祈る
+confess|告白する
+resign|辞任する
+dissolve|溶かす;解散する
+unfold|広げる;展開する
+awaken|目覚めさせる
+conceive|思いつく;妊娠する
+entrepreneur|起業家
+stake|利害関係;賭け金
+surplus|余剰;黒字
+inflation|インフレ;膨張
+sweatshop|搾取工場
+clash|衝突
+sociology|社会学
+ideology|イデオロギー;観念形態
+margin|余白;差;利ざや
+realm|領域;王国
+domain|領域;分野
+algorithm|アルゴリズム
+prairie|大草原
+frontier|辺境;最先端
+bullet|弾丸
+shield|盾;防御物
+despair|絶望
+radiation|放射線;放射
+placebo|偽薬
+nursery|保育園;苗床
+spouse|配偶者
+makeup|構成;化粧
+mummy|ミイラ
+flesh|肉;肉体
+limb|手足
+odor|におい
+laundry|洗濯(物)
+tide|潮;風潮
+questionnaire|アンケート
+nonsense|ばかげたこと
+revenge|復讐
+intellect|知性
+hospitality|親切なもてなし
+librarian|図書館員
+manuscript|原稿;写本
+obsession|執着;強迫観念
+hygiene|衛生
+paradigm|理論的枠組み;典型
+legitimate|合法的な;正当な
+authentic|本物の
+empirical|経験的な;実証的な
+immense|莫大な
+absurd|ばかげた
+weird|奇妙な
+accidental|偶然の
+uneasy|不安な
+jealous|嫉妬深い
+feminine|女性の;女らしい
+swift|迅速な
+hollow|空洞の;うつろな
+crude|粗野な;天然のままの
+sore|ひりひり痛む
+pessimistic|悲観的な
+vain|むだな;うぬぼれた
+susceptible|影響を受けやすい
+edible|食べられる
+sheer|まったくの;険しい
+explicit|明白な;露骨な
+prone|〜しがちな
+affluent|裕福な
+collaborate|協力する
+exert|(力を)及ぼす
+excel|秀でる
+prosper|繁栄する
+surge|急上昇する;押し寄せる
+intervene|介入する
+insert|挿入する
+overtake|追い越す;襲う
+snap|ポキッと折る;パチンと鳴らす
+carve|彫る;切り分ける
+addict|中毒にさせる
+condemn|非難する;有罪を宣告する
+convict|有罪を宣告する
+dictate|命令する;口述する
+prescribe|処方する;規定する
+inhibit|抑制する
+stray|はぐれる;それる
+roam|歩き回る
+enclose|囲む;同封する
+execute|実行する;処刑する
+coincide|同時に起こる;一致する
+lag|遅れる
+cling|しがみつく;固執する
+erase|消す
+grind|すりつぶす;ひく
+knit|編む;結びつける
+inquire|尋ねる
+betray|裏切る
+leak|漏れる;漏らす
+smash|粉々に打ち砕く
+bounce|跳ねる
+sprawl|不規則に広がる;手足を伸ばす
+converse|会話する
+recite|暗唱する
+disregard|無視する
+frown|まゆをひそめる
+evoke|呼び起こす
+pledge|誓う
+aspire|熱望する
+contemplate|熟考する;もくろむ
+grace|優雅さ;恩恵
+enlightenment|啓発;啓蒙
+commerce|商業
+draft|草稿;下書き
+barrel|たる;バレル
+timber|材木
+garment|衣服
+thread|糸;筋道
+cabinet|内閣;戸棚
+bureau|局;事務所
+autonomy|自治;自律
+toll|犠牲者数;通行料
+discourse|談話;講演
+superstition|迷信
+glimpse|ちらりと見ること
+arithmetic|算数
+glossary|用語集
+archive|記録保管所;アーカイブ
+legacy|遺産
+anthropology|人類学
+rage|激怒
+sorrow|悲しみ
+psychiatrist|精神科医
+ward|病棟;区
+stall|売店;屋台
+flame|炎
+moisture|湿気
+irony|皮肉
+warrior|戦士
+astronomy|天文学
+probe|探査機;調査
+altitude|高度
+tumor|腫瘍
+defect|欠陥
+sanitation|公衆衛生
+longevity|長寿;寿命
+scope|範囲;余地
+sentiment|感情;感傷
+plausible|もっともらしい
+vigorous|精力的な;激しい
+masculine|男性の;男らしい
+rigid|厳格な;硬直した
+adverse|不利な;有害な
+coherent|首尾一貫した
+literal|文字どおりの
+arbitrary|恣意的な;任意の
+anonymous|匿名の
+antique|骨董の
+eternal|永遠の
+intermediate|中間の;中級の
+subordinate|下位の;従属する
+gloomy|陰気な;悲観的な
+thermal|熱の
+faint|かすかな
+naive|世間知らずの;純真な
+apt|〜しがちな;適切な
+arrogant|傲慢な
+extrovert|外向的な
+conspicuous|目立つ
+intact|無傷の
+embody|具体化する
+illuminate|照らす;解明する
+console|慰める
+verify|立証する;確かめる
+disclose|暴露する;公開する
+stack|積み重ねる
+rotate|回転する;交替する
+constrain|制約する
+hinder|妨げる
+withstand|耐える
+tweet|ツイートする;さえずる
+sneeze|くしゃみをする
+erupt|噴火する;勃発する
+blur|ぼやけさせる
+overlap|重なり合う
+embed|埋め込む
+displace|取って代わる;追い出す
+render|〜にする;与える
+plunge|突っ込む;急落する
+surrender|降伏する;引き渡す
+plug|差し込む;ふさぐ
+suck|吸う
+mock|あざける
+tease|からかう
+soothe|なだめる;和らげる
+stain|汚す;しみをつける
+shun|避ける
+stumble|つまずく
+flush|赤面する;水で流す
+impair|損なう
+presume|推定する
+contend|主張する;争う
+roar|ほえる;とどろく
+haunt|(考えが)つきまとう;出没する
+divert|そらす;転換する
+await|待つ
+fetch|取ってくる
+unify|統一する
+inspect|検査する
+entail|伴う;必要とする
+tactics|戦術
+feat|偉業
+prestige|威信;名声
+analogy|類似;類推
+conscience|良心
+textile|織物
+deficit|赤字;不足
+plague|疫病;災難
+hazard|危険(要素)
+metabolism|代謝
+paralysis|麻痺
+grid|格子;送電網
+carriage|馬車;客車
+friction|摩擦
+rebel|反逆者
+regime|政権;体制
+monopoly|独占
+staple|主食;主要産物
+merchandise|商品
+vendor|販売者
+supervisor|監督者
+predecessor|前任者
+personnel|職員;人事部
+vessel|船;血管;容器
+liver|肝臓
+duration|持続期間
+certificate|証明書
+geometry|幾何学
+symmetry|対称
+biography|伝記
+masterpiece|傑作
+rhyme|韻;押韻
+premium|割増金;保険料
+breakdown|故障;崩壊;内訳
+courtesy|礼儀正しさ;好意
+protocol|手順;儀礼
+specimen|標本;見本
+thesis|論文;主張
+eligible|資格のある
+intrinsic|本質的な;固有の
+diligent|勤勉な
+vocational|職業の
+bankrupt|破産した
+stern|厳格な
+stubborn|頑固な
+maternal|母親の
+fertile|肥沃な;繁殖力のある
+ripe|熟した
+stiff|硬い;こわばった
+obsolete|時代遅れの
+vacant|空いている
+acoustic|音響の
+preliminary|予備の
+approximate|おおよその
+implicit|暗黙の
+punctual|時間を守る
+compatible|互換性のある;両立できる
+ample|十分な
+pervasive|広がっている;浸透した
+ubiquitous|どこにでもある
+deduce|推論する
+simulate|模擬実験する;まねる
+merge|合併する;融合する
+penetrate|貫通する;浸透する
+cater|(料理を)提供する;応じる
+assault|襲撃する
+torture|拷問する;苦しめる
+bleed|出血する
+erect|建てる
+cherish|大切にする
+arouse|刺激する;呼び起こす
+doom|運命づける
+mourn|嘆く;悼む
+dread|ひどく恐れる
+nourish|栄養を与える;育む
+inject|注射する;注入する
+swear|誓う;ののしる
+bid|入札する;値をつける
+corrupt|堕落させる
+preoccupy|夢中にさせる;頭をいっぱいにする
+browse|拾い読みする;閲覧する
+compile|編集する;まとめる
+allocate|割り当てる
+offset|相殺する
+restrain|抑える
+comply|従う
+expire|期限が切れる
+embark|乗り出す;乗船する
+flap|はためく;羽ばたく
+furnish|家具を備えつける;供給する
+forge|築く;偽造する
+thrust|押しつける;突き出す
+dispatch|派遣する;送る
+resent|憤る
+reconcile|和解させる;調和させる
+allege|主張する(証拠なしに)
+oppress|抑圧する
+expel|追放する
+ascend|上る
+commence|始まる;始める
+advent|到来
+reign|統治;治世
+diplomacy|外交
+embassy|大使館
+exile|亡命;追放
+refuge|避難(所)
+plight|苦境
+solitude|孤独
+fallacy|誤った考え;誤謬
+latitude|緯度;自由
+eclipse|(日・月)食
+basin|盆地;流域
+erosion|浸食
+archaeology|考古学
+errand|使い走り;用事
+mercy|慈悲
+rhetoric|修辞(法);美辞麗句
+verse|韻文;詩
+congestion|混雑;渋滞
+sewage|下水
+complement|補完するもの
+subsidy|補助金
+mortgage|住宅ローン;抵当
+attorney|弁護士
+outfit|衣装一式
+bulk|大部分;大量
+reunion|再会;同窓会
+synthesis|統合;合成
+mold|型;カビ
+thirst|喉の渇き;渇望
+greed|強欲
+bribe|賄賂
+contempt|軽蔑
+texture|手触り;質感
+orphan|孤児
+harassment|嫌がらせ
+hay|干し草
+doctrine|教義;主義
+holistic|全体論的な
+liable|〜しがちな;責任がある
+earnest|真剣な
+intelligible|理解できる
+abrupt|突然の;ぶっきらぼうな
+reckless|無謀な
+furious|激怒した
+eloquent|雄弁な
+juvenile|青少年の
+notorious|悪名高い
+timid|臆病な
+humid|湿気の多い
+contagious|伝染性の
+cynical|冷笑的な;皮肉な
+dumb|口のきけない;ばかな
+monotonous|単調な
+perpetual|永続的な;絶え間ない
+dizzy|めまいがする
+weary|疲れ果てた;うんざりした
+numb|しびれた;無感覚の
+mortal|死ぬ運命にある;致命的な
+zealous|熱心な`;
+const KO=[["あからさまなり","形動","ほんのちょっと"],["あからめ","名","①わき見、よそ見 ②浮気"],["あきらむ(明らむ)","動","あきらかにする"],["あさまし","形","驚きあきれるほどだ、意外だ"],["あさむ","動","①驚きあきれる、意外に思う ②馬鹿にする、軽蔑する"],["あし(悪し)","形","悪い"],["あそび(遊び)","名","管絃の宴"],["あだなり","形動","①浮気だ ②はかない"],["あたらし","形","惜しい"],["あてなり(貴なり)","形動","①上品だ ②高貴だ"],["あなかしこ〜(禁止)","副","決して〜するな"],["あはれなり","形動","しみじみと心に深く感じられる"],["あまた","副","たくさん"],["あやし","形","①不思議だ ②みすぼらしい ③身分が低い"],["あやなし","形","①筋が通らない ②わけがわからない"],["ありがたし","形","①めったにない ②めったにないほど優れている"],["ありく(歩く)","動","動き回る"],["いうなり(優なり)","形動","優美だ、上品だ"],["いかで〜","副","①推量:どうして〜だろうか ②願望・意志:なんとかして〜したい・〜しよう"],["いそぎ(急ぎ)","名","準備"],["いたし","形","①すばらしい ②ひどい (連用形で)③たいそう ④それほど〜(ない)"],["いたづらなり","形動","①無駄だ ②役に立たない ③むなしい"],["いたづらになる","慣","死ぬ"],["いつく","動","大切に育てる"],["いつしか","副","①いつのまにか ②早く(〜たい・〜てほしい)"],["いと","副","①たいそう ②それほど〜(ない)"],["いとけなし/いはけなし","形","幼い、あどけない"],["いとど","副","ますます"],["いとふ(厭ふ)","動","①いやがる ②(「世をいとふ」の形で)出家する"],["いとほし","形","気の毒だ"],["いぶかし","形","①気がかりだ ②知りたい"],["いふもおろかなり","慣","言い尽くせない"],["いふもさらなり/いへばさらなり","慣","言うまでもない"],["いまいまし(忌ま忌まし)","形","不吉だ"],["いみじ","形","①すばらしい ②ひどい ③(連用形で)とても"],["うし(憂し)","形","①嫌だ ②つらい"],["うしろみる(後ろ見る)","動","世話をする、後見する"],["うしろめたし/うしろめたなし","形","気がかりだ、不安だ"],["うたてし","形","①いやだ ②嘆かわしい"],["うち(内・内裏)","名","①宮中 ②天皇"],["うつくし(美し)","形","かわいらしい"],["うへ(上)","名","①天皇 ②奥方"],["うるはし","形","きちんとしている、整っている"],["え〜打消","副","〜できない"],["えんなり(艶なり)","形動","優美だ"],["おいらかなり","形動","穏やかである、おっとりしている"],["おこたる","動","病気が良くなる"],["おこなふ(行ふ)","動","仏道修行をする"],["おとなし(大人し)","形","①大人びている ②思慮分別がある"],["おどろく","動","①目を覚ます ②はっと気づく"],["おほかた〜打消","副","まったく〜ない"],["おぼつかなし","形","①はっきりしない ②気がかりだ ③待ち遠しい、じれったい"],["おぼろけなり","形動","①並々である、普通だ ②並大抵でない、並ひととおりではない"],["おもしろし","形","①風流だ、すばらしい ②楽しい"],["おもはずなり(思はずなり)","形動","意外だ、思いがけない"],["おろかなり(疎かなり)","形動","①いい加減だ ②「〜とはおろかなり」で〜という言葉では言い尽くせない"],["かぎり(限り)","名","①限界 ②臨終 ③〜のすべて"],["かこつ","動","①嘆く ②(他の)せいにする"],["かしこし(畏し、賢し)","形","①おそれ多い ②優れている ③都合がよい ④(連用形で)はなはだしく"],["かしづく","動","大切に育てる"],["かしらおろす(頭おろす)","慣","出家剃髪する"],["かたじけなし","形","おそれ多い、もったいない"],["かたはらいたし","形","①みっともない、見苦しい ②きまりが悪い ③気の毒だ"],["かたみに","副","互いに"],["かづく(被く)","動","①[四段]かぶる、(褒美を)いただく ②[下二段]かぶせる、(褒美を)与える"],["かなし","形","①いとしい ②悲しい"],["かまへて〜禁止","副","決して〜するな"],["きよらなり(清らなり)","形動","気品があって美しい"],["ぐす(具す)","動","①伴う ②連れる ③添える"],["くちをし(口惜し)","形","残念だ"],["くっす(屈す)、くんず(屈ず)","動","ふさぎ込む"],["けし(怪し、異し)","形","異様だ"],["けしうはあらず","慣","悪くはない"],["けしからず","慣","①異様だ ②よくない"],["けしき(気色)","名","①様子 ②機嫌"],["げに(実に)","副","本当に、なるほど"],["こうず(困ず)","動","疲れる"],["ここら、そこら","副","たくさん"],["こころぐるし(心苦し)","形","①気の毒だ ②気がかりだ"],["こころづきなし","形","気に入らない"],["こころにくし","形","奥ゆかしい"],["こころもとなし","形","①はっきりしない ②気がかりだ ③待ち遠しい、じれったい"],["こころやすし(心安し)","形","安心だ"],["ことわり(理)","名","道理"],["ことわりなり(理なり)","形動","もっともだ、当然だ"],["さうざうし","形","①もの足りない ②寂しい"],["さうなし(双無し、左右無し)","形","①比べるものがない、並ぶものがない ②ためらわない、言うまでもない"],["ざえ(才)","名","①(漢学の)教養 ②(和歌・音楽の)才能"],["さかし(賢し)","形","①賢い ②こざかしい"],["さすが、さすがに","副","そうはいってもやはり"],["さながら(然ながら)","副","①そのまま ②すべて"],["さまをかふ(様を変ふ)","慣","出家する"],["さらに〜打消","副","まったく〜ない"],["さらにもいはず","慣","言うまでもない、もっともだ"],["さらぬわかれ(避らぬ別れ)","慣","死別"],["さるべき(然るべき)","慣","①そうなるはずの(運命の・宿命の) ②ふさわしい ③立派な"],["さるべきにや","慣","そうなるはずの前世からの宿縁であろうか"],["しのぶ(忍ぶ、偲ぶ)","動","①我慢する ②人目を避ける ③思い出す"],["しほたる(潮垂る)","動","涙を流す"],["しるし(験、徴)","名","①前兆 ②効き目 ③ご利益"],["すずろなり、そぞろなり(漫ろなり)","形動","①(連用形で)あてもなく、わけもなく ②むやみやたらだ ③思いがけない"],["たえて〜打消","副","まったく〜ない"],["ただならず","慣","妊娠している"],["たのむ(頼む)","動","①[四段]あてにする、期待する ②[下二段]あてにさせる、期待させる"],["ちぎり(契り)","名","①約束 ②前世からの宿縁 ③男女が逢うこと、逢瀬"],["つきづきし","形","似つかわしい、ふさわしい"],["つきなし","形","ふさわしくない"],["つとめて","名","①早朝 ②翌朝"],["つゆ〜打消","副","まったく〜ない"],["つらし","形","①薄情だ、冷淡だ ②つらい"],["つれづれなり(徒然なり)","形動","①退屈だ ②もの寂しい"],["つれなし","形","①平然としている ②冷淡だ"],["とし(疾し)","形","早い、速い"],["とみなり(頓なり)","形動","急だ、にわかだ"],["な〜そ","副","〜してはいけない"],["なかなか","副","かえって"],["ながむ(眺む、詠む)","動","①もの思いに沈む ②和歌を詠む"],["など、などか、などて","副","①(疑問)どうして〜か ②(反語)どうして〜か。いや、〜ない"],["なのめなり","形動","①並ひととおりだ ②並ひととおりではない"],["なほ","副","やはり、依然として"],["なほざりなり","形動","いい加減だ、本気ではない"],["なまめかし","形","①若々しい ②上品だ"],["なやまし","形","(病気などで)気分が悪い"],["なやむ","動","病気になる"],["ならふ(慣らふ、馴らふ)","動","①慣れる ②なじむ"],["にほふ(匂ふ)","動","①美しく映える ②香る"],["ねんごろなり(懇ろなり)","形動","①心を込めて丁寧だ ②熱心だ ③親密だ"],["ねんず(念ず)","動","①我慢する ②祈る"],["ののしる","動","①大声で騒ぐ ②評判になる"],["はかなくなる","慣","死ぬ"],["はしたなし","形","①中途半端だ ②きまりが悪い ③みっともない"],["はづかし(恥づかし)","形","(こちらが恥ずかしくなるほど)立派だ"],["びんなし(便無し)","形","不都合だ"],["ふみ(文)","名","①手紙 ②漢詩、漢籍"],["ほい(本意)","名","①かねてからの望み ②出家の願い"],["ほいなし(本意無し)","形","残念だ"],["ほだし(絆)","名","①妨げになるもの ②出家の妨げになるもの、家族"],["まうく(設く)","動","①準備する、用意する ②手に入れる"],["まめなり","形動","①誠実だ、まじめだ ②実用的だ"],["まめまめし","形","①誠実だ、まじめだ ②実用的だ"],["まもる、まぼる","動","見守る、見つめる"],["みぐしおろす(御髪おろす)","慣","出家剃髪する"],["みる(見る)","動","男女が結ばれる、結婚する"],["むくつけし","形","気味が悪い"],["むつかる","動","①不快に思う ②腹を立てる"],["むなしくなる","慣","死ぬ"],["むべ、うべ","副","なるほど"],["めざまし","形","①気にくわない ②すばらしい"],["めづ","動","①感嘆する ②気に入る"],["めづらし","形","すばらしい"],["めでたし","形","すばらしい"],["もてなす","動","①扱う ②振る舞う"],["ものし","形","不快だ"],["ものす(物す)","動","する"],["やうやう","副","しだいに、だんだんと"],["やがて","副","①(状態が)そのまま ②(時間が)すぐに"],["やさし","形","①優雅だ ②けなげだ、殊勝だ"],["やつす","動","①目立たない服装にする ②出家する"],["やむごとなし","形","①高貴だ ②並々ではない"],["やをら、やはら","副","そっと、静かに"],["ゆかし","形","見たい、聞きたい、知りたい、心ひかれる"],["ゆめ・ゆめゆめ〜禁止/打消","副","①決して〜するな ②まったく〜ない"],["ゆゆし","形","①不吉だ ②すばらしい ③(連用形で)はなはだしく"],["よしなし(由無し)","形","①つまらない ②関係がない"],["よに〜打消","副","まったく〜ない"],["よも〜じ","副","まさか〜ないだろう"],["よをすつ(世を捨つ)","慣","出家する"],["よをそむく(世を背く)","慣","出家する"],["よろし","形","悪くはない、普通だ"],["らうたし","形","かわいらしい、いじらしい"],["わたる(渡る)","動","①通る、行く ②〜し続ける ③一面に〜する"],["わづらふ","動","①病気になる ②〜しかねる"],["わびし(侘びし)","形","つらい、やりきれない"],["わぶ(侘ぶ)","動","①嘆く ②困る ③〜しかねる"],["わりなし","形","①無理だ ②どうしようもない ③つらい ④(連用形で)ひどく"],["わろし","形","よくない"],["をかし","形","①美しい、かわいらしい、風流だ ②おかしい"],["をさをさ〜打消","副","ほとんど〜ない"],["をさをさし","形","①しっかりしている ②大人びている"],["おはす、おはします","尊敬語","①いらっしゃる ②〜なさる、お〜になる"],["おぼす、おぼしめす","尊敬語","お思いになる"],["おほす(仰す)、おほせらる(仰せらる)","尊敬語","おっしゃる"],["おほとのごもる(大殿籠る)","尊敬語","おやすみになる"],["きこしめす(聞こし召す)","尊敬語","①お聞きになる ②召し上がる"],["たてまつる(奉る)","尊敬語","①お召しになる ②お乗りになる ③召し上がる"],["たまはす(給はす)","尊敬語","お与えになる、くださる"],["たまふ(給ふ)","尊敬語(四段活用)","①お与えになる、くださる ②お〜になる"],["まゐる(参る)","尊敬語","召し上がる"],["めす(召す)","尊敬語","①お呼びになる ②お取り寄せになる ③お召しになる ④お乗りになる ⑤召し上がる"],["のたまふ、のたまはす","尊敬語","おっしゃる"],["さぶらふ、さうらふ(候ふ)","丁寧語","①あります、ございます ②〜です、〜ます"],["はべり(侍り)","丁寧語","①あります、ございます ②〜です、〜ます"],["うけたまはる(承る)","謙譲語","①お受けする ②お聞きする、うかがう"],["きこゆ(聞こゆ)","謙譲語","①申し上げる ②〜申し上げる"],["けいす(啓す)","謙譲語","(中宮・東宮に)申し上げる"],["さぶらふ、さうらふ(候ふ)","謙譲語","お仕えする、おそばに控える"],["そうす(奏す)","謙譲語","(天皇・上皇に)申し上げる"],["たてまつる(奉る)","謙譲語","①差し上げる ②〜申し上げる"],["たまはる(賜る)","謙譲語","いただく"],["たまふ(給ふ)","謙譲語(下二段活用)","〜ます"],["つかうまつる(仕うまつる)","謙譲語","①お仕え申し上げる ②〜申し上げる"],["はべり(侍り)","謙譲語","お仕えする、おそばに控える"],["まうす(申す)","謙譲語","①申し上げる ②〜申し上げる"],["まうづ(詣づ)","謙譲語","参上する、参詣する"],["まかづ","謙譲語","退出する"],["まかる","謙譲語","①退出する ②(「まかり+動詞」)〜ます"],["まゐらす(参らす)","謙譲語","①差し上げる ②〜申し上げる"],["まゐる(参る)","謙譲語","①参上する、参詣する ②差し上げる ③して差し上げる"],["あかし","掛詞(掛けられた語は?)","「明石」「明かし」"],["あき","掛詞(掛けられた語は?)","「秋」「飽き」"],["あふ","掛詞(掛けられた語は?)","「逢ふ」「逢坂」など"],["うき","掛詞(掛けられた語は?)","「浮き」「憂き」"],["うら","掛詞(掛けられた語は?)","「浦」「裏」「心」"],["かる","掛詞(掛けられた語は?)","「枯る」「離る」"],["きく","掛詞(掛けられた語は?)","「聞く」「菊」"],["ながめ","掛詞(掛けられた語は?)","「長雨」「眺め」"],["なかる","掛詞(掛けられた語は?)","「流る」「泣かる」"],["なき","掛詞(掛けられた語は?)","「無き」「泣き」「鳴き」"],["なみ","掛詞(掛けられた語は?)","「波」「無み(=無いので)」「涙」"],["ひ","掛詞(掛けられた語は?)","「恋ひ」「思ひ」「火」「日」"],["ふる","掛詞(掛けられた語は?)","「降る」「振る」「古る」「経る」"],["ふみ","掛詞(掛けられた語は?)","「踏み」「文」"],["まつ","掛詞(掛けられた語は?)","「松」「待つ」"],["あしひきの","枕詞(導かれる語は?)","山・峰"],["あづさゆみ","枕詞(導かれる語は?)","射る・引く・張る"],["あらたまの","枕詞(導かれる語は?)","年・月・日"],["からごろも","枕詞(導かれる語は?)","着る・裁つ・袖・裾"],["くさまくら","枕詞(導かれる語は?)","旅"],["たまきはる","枕詞(導かれる語は?)","命"],["たらちねの","枕詞(導かれる語は?)","母・親"],["ちはやぶる","枕詞(導かれる語は?)","神"],["ぬばたまの","枕詞(導かれる語は?)","黒・夜・闇・髪"],["ひさかたの","枕詞(導かれる語は?)","天・空・光"]];
+const $=id=>document.getElementById(id);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=(()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()})();
+
+// ---- 科目(英単語・古文単語) ----
+const EN={id:"en",key:"t1900",name:"英単語",merge:true,
+  items:EN_RAW.trim().split("\n").map((l,i)=>{const[w,m]=l.split("|");return{n:i+1,w,m,p:""}})};
+EN.groups=Array.from({length:EN.items.length/100},(_,i)=>{const a=i*100+1,b=a+99;return{a,b,big:String(a),small:"〜"+b,chip:`${a}〜${b}`,name:`${a}〜${b}`}});
+// 各100語の中で 1〜40:動詞 41〜78:名詞 79〜100:形容詞ほか(本の並びに合わせて似た品詞から選択肢を作る)
+EN.grp=n=>{const k=(n-1)%100+1;return Math.floor((n-1)/100)*3+(k<=40?0:k<=78?1:2)};
+EN.dn=n=>"No."+n;
+const KS={id:"ko",key:"kobun2",name:"古文単語",merge:false,items:KO.map((x,i)=>({n:i+1,w:x[0],p:x[1],m:x[2]}))};
+KS.groups=[[1,30,"パート1"],[31,60,"パート2"],[61,90,"パート3"],[91,120,"パート4"],[121,150,"パート5"],[151,179,"パート6"],[180,208,"敬語"],[209,223,"掛詞"],[224,233,"枕詞"]]
+  .map(([a,b,nm])=>({a,b,big:nm,small:a<=179?`${a}〜${b}`:`${b-a+1}語`,chip:nm,name:nm}));
+KS.grp=n=>n<=179?0:n<=208?1:n<=223?2:3;
+KS.dn=n=>n<=179?"No."+n:n<=208?"敬語 "+(n-179):n<=223?"掛詞 "+(n-208):"枕詞 "+(n-223);
+const SUBJ={en:EN,ko:KS};
+const cleanM=s=>s.replace(/[①②③④⑤()()\s]/g,"");
+function overlap(a,b){a=cleanM(a);b=cleanM(b);if(a===b)return true;for(let i=0;i<=a.length-3;i++)if(b.includes(a.substr(i,3)))return true;
+  return["浮気","嘆","天皇","世話","優美","死","出家","申し上げ","差し上げ","お仕え","退出","参上","誠実","気の毒","悲"].some(k=>a.includes(k)&&b.includes(k))}
+
+const SKEY="t1900-stats";
+let S={day:today,today:0,best:0};try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
+if(S.day!==today){S.day=today;S.today=0}
+let cur,sub,W,MAX,NS,grp,weak,fav,P,B;
+function loadSubj(id){
+  cur=SUBJ[id];sub=id;W=cur.items;MAX=W.length;NS=cur.groups.length;grp=cur.grp;
+  weak=new Set();try{weak=new Set(JSON.parse(localStorage.getItem(cur.key+"-weak")||"[]"))}catch(e){}
+  fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem(cur.key+"-fav")||"[]"))}catch(e){}
+  P={from:1,to:Math.min(100,MAX),cnt:20,dir:"ej",ans:"choice"};let sv={};try{sv=JSON.parse(localStorage.getItem(cur.key+"-prefs")||"{}")||{}}catch(e){}Object.assign(P,sv);
+  if(!P.mode){if(!("from" in sv)){P.mode="sess";P.sel=[0]}else{P.mode=P.weak?"weak":(P.from%100===1&&P.to===P.from+99?"sess":"free");P.sel=P.mode==="sess"?[(P.from-1)/100]:[0]}}
+  if(P.mode==="fav"){P.mode="sess";P.sel=[0]}
+  P.sel=(P.sel||[]).filter(i=>i>=0&&i<NS);
+  B={mode:"sess",sel:[0],from:1,to:Math.min(100,MAX),q:"",hideM:false,hideW:false,open:new Set(),shuf:false,rank:new Map()};
+  try{const v=JSON.parse(localStorage.getItem(cur.key+"-book")||"{}");if(v.mode){B.mode=v.mode;B.sel=v.sel||[];B.from=v.from||1;B.to=v.to||B.to}else if(v.sess===-1)B.mode="weak";else if(v.sess)B.sel=[v.sess];B.hideM=!!v.hideM;B.hideW=!!v.hideW}catch(e){}
+  if(B.mode==="fav"){B.mode="sess";B.sel=[0]}
+  B.sel=B.sel.filter(i=>i>=0&&i<NS);
+  document.body.dataset.sub=id;try{localStorage.setItem("wq-subj",id)}catch(e){}
+  brand();
+}
+const save=()=>{try{localStorage.setItem(cur.key+"-weak",JSON.stringify([...weak]));localStorage.setItem(cur.key+"-prefs",JSON.stringify(P));localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+const saveFav=()=>{try{localStorage.setItem(cur.key+"-fav",JSON.stringify([...fav]))}catch(e){}};
+const bsave=()=>{try{localStorage.setItem(cur.key+"-book",JSON.stringify({mode:B.mode,sel:B.sel,from:B.from,to:B.to,hideM:B.hideM,hideW:B.hideW}))}catch(e){}};
+function brand(){
+  const en=sub==="en";
+  coverText();
+  $("tBookS").textContent=`${MAX}語を一覧で確認・シートで隠して暗記`;
+  $("allBtn").textContent=`全部(${MAX}語)`;
+  $("freeNote").textContent=en?"":"番号の目安:1〜179 単語/180〜208 敬語/209〜223 掛詞/224〜233 枕詞";
+  for(const id of["from","to","bfrom","bto"])$(id).max=MAX;
+  $("q").placeholder=en?"英単語・意味・番号で検索":"古文単語・意味・番号で検索";
+  $("dnote").textContent=`いまの科目:${cur.name}(${MAX}語)`;
+  const d=$("dirs").children;d[0].textContent=en?"英 → 日":"古文 → 意味";d[1].textContent=en?"日 → 英":"意味 → 古文";
+  $("hideW").textContent=en?"英語を隠す":"古文を隠す";
+  document.title=en?"ターゲット1900 単語クイズ":"古文単語 クイズ";
+}
+function coverText(){
+  const en=sub==="en",top=document.body.dataset.v==="top";
+  $("logoA").textContent=top?"WORD QUIZ":en?"TARGET":"古文単語";$("logoB").textContent=top?"英単語 × 古文単語":en?"1900 WORD QUIZ":"233 WORDS";
+  $("kick").textContent=top?"クイズ&単語帳":en?"英単語 クイズ&単語帳":"古文 クイズ&単語帳";
+  $("ctag").textContent=top?"勉強する科目をえらんでね":en?"ターゲット1900 No.1〜1900":"単語179語・敬語・掛詞・枕詞";
+}
+function header(){for(const [a,v] of [["hWeak",weak.size],["mWeak",weak.size],["hToday",S.today],["mToday",S.today],["hBest",S.best],["mBest",S.best]])$(a).textContent=v}
+
+// ---- 連続学習の記録(科目共通) ----
+let days={};try{days=JSON.parse(localStorage.getItem("wq-days")||"{}")||{}}catch(e){}
+const dk=d=>d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+const tday=()=>dk(new Date());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const saveDays=()=>{try{localStorage.setItem("wq-days",JSON.stringify(days))}catch(e){}};
+function dstreak(){let d=new Date();if(!days[dk(d)])d=addD(d,-1);let n=0;while(days[dk(d)]){n++;d=addD(d,-1)}return n}
+const getCel=()=>{try{return localStorage.getItem("wq-cel")}catch(e){return null}};
+const setCel=()=>{try{localStorage.setItem("wq-cel",tday())}catch(e){}};
+let fid=0;
+function flame(cls){const g="fg"+(fid++);return `<svg viewBox="0 0 100 120" class="fl ${cls||""}" aria-hidden="true"><defs><linearGradient id="${g}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb020"/></linearGradient><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs><ellipse cx="50" cy="112" rx="30" ry="7" fill="rgba(0,0,0,.2)"/><path class="fo" d="M50 4C56 22 80 34 84 62c4 30-14 48-34 48S12 94 14 66c2-18 12-26 16-36 4 10 6 14 10 16C42 30 44 16 50 4z" fill="url(#${g}a)"/><path class="fi" d="M50 40c6 12 22 20 22 40 0 14-10 22-22 22s-22-8-22-22c0-10 6-16 10-22 2 6 4 8 7 9 0-10 2-18 5-27z" fill="url(#${g}b)"/><path class="fc" d="M50 72c4 6 10 10 10 18 0 6-4 10-10 10s-10-4-10-10c0-6 6-12 10-18z" fill="#fff"/></svg>`}
+const WD=["日","月","火","水","木","金","土"];
+function weekHTML(anim){
+  const t=new Date(),st=addD(t,-t.getDay());let h="";
+  for(let i=0;i<7;i++){const d=addD(st,i),k=dk(d),isT=k===tday();
+    h+=`<div><div class="d${isT?" t":""}">${WD[i]}</div><div class="c${days[k]?(anim&&isT?" pend":" on"):""}${isT&&!days[k]?" tt":""}"${isT?' data-today="1"':""}>${days[k]?"✓":""}</div></div>`}
+  return `<div class="wk">${h}</div>`;
+}
+let calM=null;
+function calHTML(){
+  const b=calM||new Date(),y=b.getFullYear(),m=b.getMonth(),f=new Date(y,m,1),n=new Date(y,m+1,0).getDate();
+  let h=`<div class="mh"><button id="cp" aria-label="前の月">‹</button><span>${y}年${m+1}月</span><button id="cn" aria-label="次の月">›</button></div><div class="g">`;
+  for(const w of WD)h+=`<span class="h">${w}</span>`;
+  for(let i=0;i<f.getDay();i++)h+="<span></span>";
+  for(let d=1;d<=n;d++){const k=dk(new Date(y,m,d)),c=days[k]||0,l=c?(c>=50?3:c>=20?2:1):0;h+=`<span class="${l?"l"+l:""}${k===tday()?" td":""}" title="${c?c+"問":""}">${d}</span>`}
+  return h+"</div>";
+}
+function drawStreak(){
+  const n=dstreak(),tc=days[tday()]||0,tot=Object.keys(days).length;
+  $("sc").innerHTML=`<div class="top">${flame(tc?"":"off")}<div><div class="num${n?"":" off"}">${n}</div><div class="lab">日連続で学習中</div></div><div class="side"><b>${tc}問</b>今日<br><b>${tot}日</b>合計</div></div>`+
+    weekHTML(false)+(tc?"":`<div class="lab" style="text-align:center;margin-top:8px">今日はまだ解いていません。1問でも解けば記録がつながります</div>`)+
+    `<button class="calb" id="cb">学習カレンダーを見る</button><div class="cal" id="cal">${calHTML()}</div>`;
+  const cb=$("cb"),cal=$("cal");
+  cb.onclick=()=>{cal.classList.toggle("open");cb.textContent=cal.classList.contains("open")?"カレンダーを閉じる":"学習カレンダーを見る"};
+  const wire=()=>{$("cp").onclick=()=>nav(-1);$("cn").onclick=()=>nav(1)};
+  const nav=k=>{const b=calM||new Date();calM=new Date(b.getFullYear(),b.getMonth()+k,1);cal.innerHTML=calHTML();wire()};
+  wire();
+}
+function sparks(stage){
+  for(let i=0;i<14;i++){const d=document.createElement("i");d.className="sp";d.style.background=i%2?"#ffd23f":"#ff6a3c";stage.appendChild(d);
+    const a=-Math.PI/2+(Math.random()-.5)*2.2,v=60+Math.random()*70;
+    if(d.animate)d.animate([{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*v}px),calc(-50% + ${Math.sin(a)*v}px)) scale(.3)`,opacity:0}],{duration:700+Math.random()*300,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"});
+    setTimeout(()=>d.remove(),1100)}
+}
+function celebrate(){
+  const ov=$("ov"),n=dstreak(),rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const msg=n===1?"学習スタート!<br>明日も解けば<b>2日連続</b>になるよ":(n%7===0?`<b>${n/7}週間</b>連続達成!すごい!<br>この調子でいこう`:`今日も記録を更新したよ!<br>明日も解いて<b>${n+1}日連続</b>をめざそう`);
+  ov.className="";ov.innerHTML=`<div class="ovc"><div class="stage">${flame("gray")}</div><div class="big"><span class="old">${n-1}</span><span class="new">${n}</span></div><div class="cap">日連続で学習中</div>${weekHTML(true)}<div class="msg">${msg}</div><button class="ob" id="ob">OK</button></div>`;
+  ov.classList.add("show");
+  const fl=ov.querySelector(".fl"),stage=ov.querySelector(".stage"),T=rm?[0,0,0,0,0]:[350,700,1200,1550,1900];
+  const close=()=>{ov.className="";ov.innerHTML=""};$("ob").onclick=close;ov.onclick=e=>{if(e.target===ov&&ov.classList.contains("done"))close()};
+  setTimeout(()=>{if(!rm)fl.classList.add("squash")},T[0]);
+  setTimeout(()=>{fl.classList.remove("gray","squash");if(!rm){fl.classList.add("ignite");sparks(stage)};sfx("ok")},T[1]);
+  setTimeout(()=>ov.classList.add("lit"),T[1]+250);
+  setTimeout(()=>ov.classList.add("wkin"),T[2]);
+  setTimeout(()=>{const c=ov.querySelector(".wk [data-today]");if(c){c.classList.remove("pend","tt");c.classList.add("on");if(!rm)c.classList.add("pop");c.textContent="✓"}},T[3]);
+  setTimeout(()=>ov.classList.add("done"),T[4]);
+}
+
+// ---- 効果音 ----
+let snd=true;try{snd=localStorage.getItem("wq-snd")!=="0"}catch(e){}
+let AC=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();const cp=AC.createDynamicsCompressor();cp.threshold.value=-10;cp.knee.value=6;cp.ratio.value=4;const mg=AC.createGain();mg.gain.value=1.9;mg.connect(cp);cp.connect(AC.destination);AC.out=mg}if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,t,d,o={}){const c=ac();if(!c)return;const t0=c.currentTime+t,os=c.createOscillator(),g=c.createGain();
+  os.type=o.type||"sine";os.frequency.setValueAtTime(f,t0);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t0+d);
+  const v=o.vol||.18;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  os.connect(g);g.connect(c.out||c.destination);os.start(t0);os.stop(t0+d+.05)}
+function bell(f,t,d,v=.16){tone(f,t,d,{vol:v});tone(f*2,t,d*.6,{vol:v*.25});tone(f*3.01,t,d*.35,{vol:v*.08})}
+function sfx(k){if(!snd)return;try{
+  if(k==="ok"){bell(1046.5,0,.22);bell(1568,.09,.4)}
+  else if(k==="ng"){tone(196,0,.28,{type:"square",vol:.06,to:150});tone(147,.12,.32,{type:"square",vol:.06,to:110})}
+  else if(k==="s5"){[1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f,i*.075,.45,.14));bell(2637,.33,.6,.07)}
+  else if(k==="s10"){[784,1046.5,1318.5,1568].forEach((f,i)=>bell(f,i*.08,.35,.13));[1046.5,1318.5,1568,2093].forEach(f=>bell(f,.38,.9,.09));for(let i=0;i<8;i++)tone(2600+Math.random()*1800,.45+i*.06,.12,{vol:.035})}
+  else if(k==="end"){[[523.3,0],[659.3,.14],[784,.28],[1046.5,.42]].forEach(([f,t])=>bell(f,t,.5,.13));[523.3,659.3,784,1046.5].forEach(f=>bell(f,.62,1.3,.07));tone(261.6,.62,1.3,{type:"triangle",vol:.08})}
+  else if(k==="perfect"){[[523.3,0],[659.3,.11],[784,.22],[1046.5,.33],[1318.5,.44],[1568,.55]].forEach(([f,t])=>bell(f,t,.45,.12));[784,1046.5,1318.5,1568,2093].forEach(f=>bell(f,.72,1.6,.07));tone(261.6,.72,1.6,{type:"triangle",vol:.09});tone(392,.72,1.6,{type:"triangle",vol:.06});for(let j=0;j<12;j++)tone(2400+Math.random()*2200,.8+j*.07,.14,{vol:.03})}
+}catch(e){}}
+const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function drawSnd(){$("sndQ").innerHTML=snd?SPK_ON:SPK_OFF;$("sndQ").setAttribute("aria-pressed",snd);$("sndD").innerHTML=(snd?SPK_ON:SPK_OFF)+(snd?"効果音 オン":"効果音 オフ")}
+for(const id of["sndQ","sndD"])$(id).addEventListener("click",()=>{snd=!snd;try{localStorage.setItem("wq-snd",snd?"1":"0")}catch(e){}drawSnd();if(snd)sfx("ok")});
+
+// ---- 今日のひとこと ----
+function drawToday(){
+  let h=0;for(const c of tday()+sub)h=(h*31+c.charCodeAt(0))>>>0;
+  const it=W[h%MAX];
+  $("tdW").textContent=it.w;$("tdA").textContent="ー";$("tdIc").textContent=sub==="en"?"今":"今";
+  $("tdBtn").onclick=()=>{$("tdA").textContent=`${cur.dn(it.n)} ・ ${it.p?it.p+" ・ ":""}${it.m}`};
+}
+function drawHome(){drawToday()}
+function wcount(k){try{return JSON.parse(localStorage.getItem(k+"-weak")||"[]").length}catch(e){return 0}}
+function goTop(){save();drawStreak();$("pkEn").textContent=`苦手 ${wcount("t1900")}語`;$("pkKo").textContent=`苦手 ${wcount("kobun2")}語`;show("top")}
+for(const b of document.querySelectorAll("[data-pick]"))b.addEventListener("click",()=>{if(b.dataset.pick!==sub)loadSubj(b.dataset.pick);goHome()});
+for(const b of document.querySelectorAll("[data-top]"))b.addEventListener("click",goTop);
+
+// ---- 範囲 {mode:"sess"|"free"|"weak", sel:[グループ番号], from, to} ----
+const okRange=(a,b)=>Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b<=MAX&&a<=b;
+function pick(o){
+  if(o.mode==="weak")return W.filter(x=>weak.has(x.n));
+  if(o.mode==="fav")return W.filter(x=>fav.has(x.n));
+  if(o.mode==="free")return okRange(o.from,o.to)?W.filter(x=>x.n>=o.from&&x.n<=o.to):[];
+  const gs=o.sel.map(i=>cur.groups[i]).filter(Boolean);return W.filter(x=>gs.some(g=>x.n>=g.a&&x.n<=g.b));
+}
+function label(o){
+  if(o.mode==="weak")return "苦手リスト";
+  if(o.mode==="fav")return "お気に入り";
+  if(o.mode==="free")return sub==="en"?`No.${o.from}〜${o.to}`:`${cur.dn(o.from)}〜${cur.dn(o.to)}`;
+  const s=[...o.sel].sort((a,b)=>a-b);if(!s.length)return "";
+  if(s.length===NS)return "全部";
+  if(!cur.merge)return s.map(i=>cur.groups[i].name).join("・");
+  const runs=[];for(const i of s){const r=runs[runs.length-1];if(r&&r[1]===i-1)r[1]=i;else runs.push([i,i])}
+  return "No."+runs.map(r=>`${cur.groups[r[0]].a}〜${cur.groups[r[1]].b}`).join("・");
+}
+const pool=()=>pick(P);
+
+// ---- クイズ設定 ----
+function drawMenu(typing){
+  if(!typing){$("from").value=P.from;$("to").value=P.to}
+  const sel=new Set(P.sel);
+  $("sess").innerHTML=cur.groups.map((g,i)=>{let w=0;for(const n of weak)if(n>=g.a&&n<=g.b)w++;
+    return `<button data-i="${i}" aria-pressed="${P.mode==="sess"&&sel.has(i)}">${esc(g.big)}<small>${esc(g.small)}</small>${w?`<span class="dot">${w}</span>`:""}</button>`}).join("");
+  $("allBtn").setAttribute("aria-pressed",P.mode==="sess"&&sel.size===NS);
+  $("weakBtn").setAttribute("aria-pressed",P.mode==="weak");$("weakBtn").textContent=`苦手だけ(${weak.size})`;
+  $("freeP").classList.toggle("dim",P.mode!=="free");
+  for(const b of $("cnts").children)b.setAttribute("aria-pressed",+b.dataset.c===P.cnt);
+  for(const b of $("dirs").children)b.setAttribute("aria-pressed",b.dataset.d===P.dir);
+  for(const b of $("anss").children)b.setAttribute("aria-pressed",b.dataset.a===P.ans);
+  $("anote").textContent=P.ans==="choice"?"4つの選択肢から選びます。":P.dir==="je"?(sub==="en"?"英単語のつづりを打ち込みます(大文字・小文字は区別しません)。":"古文単語をひらがなで打ち込みます。いくつかの形がある語はどれか1つで正解です。"):"意味を打ち込みます。どれか1つの意味と一致すれば自動で正解、違えば答えを見て自分で○×をつけます。";
+  const bad=P.mode==="free"&&!okRange(+$("from").value,+$("to").value),n=bad?0:pool().length;
+  $("start").disabled=n===0;
+  const info=$("info");info.classList.toggle("err",bad);
+  info.textContent=bad?`番号は1〜${MAX}で、左を右以下にしてください。`:P.mode==="weak"?(weak.size?`苦手リスト ${weak.size}語から出題(正解すると外れます)`:"苦手リストはまだ空です。"):n===0?(P.mode==="fav"?"お気に入りはまだありません。単語帳の ☆ で登録できます。":"範囲を1つ以上選んでください。"):`${label(P)}(${n}語)から ${P.cnt&&P.cnt<n?P.cnt+"問":"全"+n+"問"} 出題`;
+  header();save();
+}
+$("sess").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const i=+b.dataset.i;
+  if(P.mode!=="sess"){P.mode="sess";P.sel=[]}
+  P.sel=P.sel.includes(i)?P.sel.filter(x=>x!==i):[...P.sel,i];drawMenu()});
+$("allBtn").addEventListener("click",()=>{const all=P.mode==="sess"&&P.sel.length===NS;P.mode="sess";P.sel=all?[]:Array.from({length:NS},(_,i)=>i);drawMenu()});
+$("weakBtn").addEventListener("click",()=>{P.mode=P.mode==="weak"?"sess":"weak";drawMenu()});
+for(const id of["from","to"]){
+  $(id).addEventListener("focus",()=>{if(P.mode!=="free"){P.mode="free";drawMenu(true)}});
+  $(id).addEventListener("input",()=>{P.mode="free";const a=+$("from").value,b=+$("to").value;if(okRange(a,b)){P.from=a;P.to=b}drawMenu(true)});
+}
+$("cnts").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;P.cnt=+b.dataset.c;drawMenu()});
+$("dirs").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;P.dir=b.dataset.d;drawMenu()});
+$("anss").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;P.ans=b.dataset.a;drawMenu()});
+function show(id){document.body.dataset.v=id;coverText();for(const s of["top","home","menu","quiz","result","book","help"])$(s).style.display=s===id?"block":"none";$("conf").innerHTML="";window.scrollTo(0,0)}
+
+// ---- クイズ ----
+let deck=[],idx=0,right=0,missed=[],answered=false,streak=0,maxStreak=0;
+function start(list){deck=list;idx=0;right=0;missed=[];streak=0;maxStreak=0;show("quiz");ask()}
+$("start").addEventListener("click",()=>{let d=shuf(pool());if(P.cnt&&P.mode!=="weak")d=d.slice(0,P.cnt);start(d)});
+function ask(){
+  answered=false;$("next").style.visibility="hidden";
+  const it=deck[idx];
+  $("prog").style.width=(idx/deck.length*100)+"%";
+  $("count").textContent=`${idx+1} / ${deck.length}`;$("score").textContent=`正解 ${right}`;
+  $("qnum").textContent=cur.dn(it.n);
+  const q=$("qword");q.textContent=P.dir==="ej"?it.w:it.m;q.className="q "+(P.dir==="ej"?"wf":"ja");
+  $("qpos").textContent=P.dir==="ej"?it.p:"";
+  const st=$("stamp");st.className="stamp";st.textContent="";
+  const c=$("card");c.classList.remove("flip");void c.offsetWidth;c.classList.add("flip");
+  if(P.ans==="type"){
+    const ph=P.dir==="ej"?"意味を入力":sub==="en"?"英単語を入力":"ひらがなで入力";
+    $("opts").innerHTML=`<form class="typer" id="typer" autocomplete="off"><input id="tin" ${P.dir==="je"?'class="wf" autocapitalize="off" spellcheck="false"':""} placeholder="${ph}" aria-label="答え"><button class="tgo">答える</button></form><div class="tres" id="tres"></div><button class="skip" id="skip">わからない</button>`;
+    setTimeout(()=>{try{$("tin").focus()}catch(e){}},50);
+    return;
+  }
+  const cand=W.filter(x=>x.n!==it.n&&grp(x.n)===grp(it.n)&&x.m!==it.m&&x.w!==it.w&&(sub==="en"||!overlap(x.m,it.m)));
+  const opts=shuf([it,...shuf(cand).slice(0,3)]);
+  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt ${P.dir==="je"?"wf":""}" data-n="${o.n}"><span class="k">${i+1}</span><span>${esc(P.dir==="ej"?o.m:o.w)}</span></button>`).join("");
+}
+function judge(ok){
+  const it=deck[idx];answered=true;const st=$("stamp");
+  days[tday()]=(days[tday()]||0)+1;saveDays();
+  sfx(ok?(streak+1)%10===0?"s10":(streak+1)%5===0?"s5":"ok":"ng");
+  if(ok){right++;streak++;maxStreak=Math.max(maxStreak,streak);S.today++;S.best=Math.max(S.best,streak);weak.delete(it.n);st.className="stamp ok";st.textContent="正解"}
+  else{streak=0;missed.push(it);weak.add(it.n);st.className="stamp ng";st.textContent="ミス"}
+  const sk=$("streak");sk.textContent=`${streak}連続正解!`;sk.classList.toggle("on",streak>=3);
+  save();$("score").textContent=`正解 ${right}`;
+  $("next").textContent=idx+1<deck.length?"次へ":"結果を見る";$("next").style.visibility="visible";$("next").focus();
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest("[data-n]");if(!b||answered)return;
+  const it=deck[idx],ok=+b.dataset.n===it.n;
+  for(const c of $("opts").children)if(+c.dataset.n===it.n)c.classList.add("ok");
+  if(!ok)b.classList.add("ng");
+  judge(ok);
+});
+// 打ち込み式の判定
+const normW=s=>s.normalize("NFKC").replace(/\s+/g,"").toLowerCase();
+function forms(w){
+  const s=w.normalize("NFKC"),out=new Set(),add=t=>{t=normW(t);if(t)out.add(t)};
+  const base=s.replace(/\(.*?\)/g,"");
+  const cut=base.includes("〜")?base.replace(/〜.*$/,""):base;
+  for(const p of cut.split(/[\/、・]/))add(p);
+  if(!base.includes("〜"))for(const m of s.matchAll(/\((.*?)\)/g))for(const p of m[1].split(/[、\/]/))add(p);
+  return out;
+}
+const normJ=s=>s.normalize("NFKC").replace(/\(.*?\)/g,"").replace(/[\s〜~…・。「」]/g,"");
+const senses=m=>m.split(/[;;、,/]|[①-⑳]/).map(normJ).filter(Boolean);
+function showAns(ok,typed){
+  const it=deck[idx];
+  $("tin").disabled=true;$("typer").querySelector("button").disabled=true;$("skip").style.display="none";
+  const r=$("tres");
+  const ans=P.dir==="je"?`<span class="wf">${esc(it.w)}</span>`:esc(it.m);
+  if(ok===null){
+    r.innerHTML=`<div class="ansbox"><small>正解</small><b>${ans}</b>${typed?`<small>あなたの答え:${esc(typed)}</small>`:""}</div><p class="selfq">合っていましたか?</p><div class="selfb"><button id="selfNg">× 違った</button><button id="selfOk">○ 合ってた</button></div>`;
+    answered="pending";
+    const fin=ok2=>{r.querySelector(".selfb").remove();r.querySelector(".selfq").remove();r.firstElementChild.classList.add(ok2?"good":"bad");judge(ok2)};
+    $("selfOk").onclick=()=>fin(true);$("selfNg").onclick=()=>fin(false);
+    $("selfOk").focus();
+  }else{
+    r.innerHTML=`<div class="ansbox ${ok?"good":"bad"}"><small>正解</small><b>${ans}</b>${!ok&&typed?`<small>あなたの答え:${esc(typed)}</small>`:""}</div>`;
+    if(!ok)$("tin").classList.add("ngi");
+    judge(ok);
+  }
+}
+$("opts").addEventListener("submit",e=>{
+  e.preventDefault();if(answered)return;
+  const typed=$("tin").value,it=deck[idx];
+  if(!typed.trim()){$("tin").focus();return}
+  if(P.dir==="je"){showAns(forms(it.w).has(normW(typed)),typed);return}
+  showAns(senses(it.m).includes(normJ(typed))?true:null,typed);
+});
+$("opts").addEventListener("click",e=>{if(e.target.id==="skip"&&!answered)showAns(false,"")});
+$("next").addEventListener("click",()=>{idx++;idx<deck.length?ask():finish()});
+$("quit").addEventListener("click",()=>{drawMenu();show("menu")});
+function finish(){
+  show("result");
+  const p=right/deck.length;
+  sfx(p===1?"perfect":"end");
+  if(days[tday()]&&getCel()!==tday()){setCel();setTimeout(celebrate,600)}
+  $("rscore").textContent=right;$("rtotal").textContent=`/ ${deck.length}問`;
+  const arc=$("ringArc");arc.style.strokeDashoffset=326.7;requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.strokeDashoffset=326.7*(1-p)}));
+  $("rmsg").textContent=p===1?"パーフェクト!":p>=.8?"いい感じ!あと少し":p>=.5?"その調子。復習しよう":"ここからが伸びどころ!";
+  $("rsub").textContent=`正答率 ${Math.round(p*100)}% ・ 最高 ${maxStreak} 連続正解`;
+  $("rwrap").style.display=missed.length?"block":"none";
+  $("rlist").innerHTML=missed.slice().sort((a,b)=>a.n-b.n).map(x=>`<li><span class="n">${esc(cur.dn(x.n).replace("No.",""))}</span><span class="w wf">${esc(x.w)}</span><span>${esc(x.m)}</span></li>`).join("");
+  $("retry").style.display=missed.length?"block":"none";
+  if(p>=.9&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    const cols=["#1c2f5e","#5cc8ff","#ffffff","#5b86e5","#4fc983"];
+    $("conf").innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.6}s"></i>`).join("");
+  }
+}
+$("retry").addEventListener("click",()=>start(shuf(missed.slice())));
+$("menuBtn").addEventListener("click",()=>{drawMenu();show("menu")});
+document.addEventListener("keydown",e=>{
+  if($("quiz").style.display!=="block")return;
+  if(P.ans==="choice"&&/^[1-4]$/.test(e.key)&&!answered)$("opts").children[e.key-1]?.click();
+  else if(e.key==="Enter"&&answered===true){e.preventDefault();$("next").click()}
+});
+
+// ---- ホーム ----
+function goHome(){header();save();drawHome();show("home")}
+for(const b of document.querySelectorAll("[data-home]"))b.addEventListener("click",goHome);
+$("goQuiz").addEventListener("click",()=>{drawMenu();show("menu")});
+
+// ---- 単語帳 ----
+const reroll=()=>{B.rank=new Map(W.map(x=>[x.n,Math.random()]))};
+function bList(){
+  const q=B.q.trim().toLowerCase();
+  if(q)return W.filter(x=>String(x.n)===q||x.w.toLowerCase().includes(q)||x.m.includes(q));
+  return pick(B);
+}
+function drawBookTabs(){
+  const sel=new Set(B.sel);
+  $("bsess").innerHTML=`<button data-s="w" aria-pressed="${B.mode==="weak"}">苦手(${weak.size})</button><button data-s="a" aria-pressed="${B.mode==="sess"&&sel.size===NS}">全部</button>`+cur.groups.map((g,i)=>`<button data-s="${i}" aria-pressed="${B.mode==="sess"&&sel.has(i)}">${esc(g.chip)}</button>`).join("");
+  $("bfree").classList.toggle("dim",B.mode!=="free");
+  $("bsum").textContent=B.mode==="free"&&!okRange(B.from,B.to)?"番号を確認してください":B.mode==="weak"?`苦手(${weak.size}語)`:B.mode==="fav"?`★お気に入り(${fav.size}語)`:(label(B)||"未選択");
+}
+function drawBook(){
+  let list=bList();const ul=$("words");
+  if(B.shuf){if(!B.rank.size)reroll();list=list.slice().sort((a,b)=>B.rank.get(a.n)-B.rank.get(b.n))}
+  $("shufB").setAttribute("aria-pressed",B.shuf);$("reshuf").style.display=B.shuf?"":"none";
+  ul.className="words"+(B.hideM?" hideM":"")+(B.hideW?" hideW":"");
+  $("hideM").setAttribute("aria-pressed",B.hideM);$("hideW").setAttribute("aria-pressed",B.hideW);
+  $("bcnt").textContent=`${list.length}語`;
+  const msg=B.q?"見つかりませんでした":B.mode==="weak"?"苦手の単語はまだありません":B.mode==="fav"?"☆ を押すと、ここにお気に入りが集まります":B.mode==="free"?`番号は1〜${MAX}で、左を右以下にしてください`:"範囲を1つ以上選んでください";
+  ul.innerHTML=list.length?list.map(x=>`<li data-n="${x.n}" class="${B.open.has(x.n)?"open":""}"><span class="n">${esc(cur.dn(x.n).replace("No.",""))}</span><span class="w wf">${esc(x.w)}${x.p?`<em class="ps">${esc(x.p)}</em>`:""}</span><span class="m">${esc(x.m)}</span><span class="acts"><button class="fav ${weak.has(x.n)?"on":""}" data-f="${x.n}">苦手</button></span></li>`).join(""):`<li class="empty" style="display:block">${msg}</li>`;
+  const qb=$("bQuiz");qb.style.display=list.length&&!B.q?"block":"none";
+  qb.textContent=B.mode==="weak"?"苦手の単語でクイズ":B.mode==="fav"?"お気に入りでクイズ":`${label(B)} でクイズ`;
+}
+function openBook(){B.open.clear();$("bfrom").value=B.from;$("bto").value=B.to;drawBookTabs();drawBook();show("book")}
+const bReset=()=>{B.q="";$("q").value="";if(B.shuf)reroll();B.open.clear();bsave();drawBookTabs();drawBook()};
+$("goBook").addEventListener("click",openBook);
+$("rbox").addEventListener("toggle",()=>{$("rbox").querySelector("summary i").textContent=$("rbox").open?"閉じる":"変更"});
+$("bsess").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=b.dataset.s;
+  if(s==="w")B.mode=B.mode==="weak"?"sess":"weak";
+  else if(s==="f")B.mode=B.mode==="fav"?"sess":"fav";
+  else if(s==="a"){const all=B.mode==="sess"&&B.sel.length===NS;B.mode="sess";B.sel=all?[]:Array.from({length:NS},(_,i)=>i)}
+  else{const i=+s;if(B.mode!=="sess"){B.mode="sess";B.sel=[]}B.sel=B.sel.includes(i)?B.sel.filter(x=>x!==i):[...B.sel,i]}
+  bReset()});
+for(const id of["bfrom","bto"]){
+  $(id).addEventListener("focus",()=>{if(B.mode!=="free"){B.mode="free";const a=+$("bfrom").value,b=+$("bto").value;if(okRange(a,b)){B.from=a;B.to=b}bReset()}});
+  $(id).addEventListener("input",()=>{B.mode="free";B.from=+$("bfrom").value;B.to=+$("bto").value;bReset()});
+}
+$("q").addEventListener("input",e=>{B.q=e.target.value;drawBook()});
+$("hideM").addEventListener("click",()=>{B.hideM=!B.hideM;if(B.hideM)B.hideW=false;B.open.clear();bsave();drawBook()});
+$("hideW").addEventListener("click",()=>{B.hideW=!B.hideW;if(B.hideW)B.hideM=false;B.open.clear();bsave();drawBook()});
+$("shufB").addEventListener("click",()=>{B.shuf=!B.shuf;if(B.shuf)reroll();B.open.clear();drawBook();window.scrollTo(0,0)});
+$("reshuf").addEventListener("click",()=>{reroll();B.open.clear();drawBook();window.scrollTo(0,0)});
+$("words").addEventListener("click",e=>{
+  const st=e.target.closest("[data-st]");
+  if(st){const n=+st.dataset.st;fav.has(n)?fav.delete(n):fav.add(n);const on=fav.has(n);st.classList.toggle("on",on);st.textContent=on?"★":"☆";st.setAttribute("aria-pressed",on);saveFav();drawBookTabs();if(B.mode==="fav")drawBook();return}
+  const f=e.target.closest("[data-f]");
+  if(f){const n=+f.dataset.f;weak.has(n)?weak.delete(n):weak.add(n);f.classList.toggle("on",weak.has(n));save();header();drawBookTabs();if(B.mode==="weak")drawBook();return}
+  const li=e.target.closest("li[data-n]");if(!li)return;const n=+li.dataset.n;
+  B.open.has(n)?B.open.delete(n):B.open.add(n);li.classList.toggle("open");
+});
+$("bQuiz").addEventListener("click",()=>{P.mode=B.mode;P.sel=B.sel.slice();if(B.mode==="free"){P.from=B.from;P.to=B.to}drawMenu();show("menu")});
+
+// ---- ハンバーガーメニュー ----
+function drawer(on){$("drawer").classList.toggle("on",on);$("scrim").classList.toggle("on",on);$("drawer").setAttribute("aria-hidden",!on);$("burger").setAttribute("aria-expanded",on);
+  if(on){const v=document.body.dataset.v;for(const b of $("drawer").querySelectorAll("[data-go]"))b.classList.toggle("cur",b.dataset.go===v||(b.dataset.go==="menu"&&(v==="quiz"||v==="result")));$("dclose").focus()}}
+$("burger").addEventListener("click",()=>drawer(true));
+$("scrim").addEventListener("click",()=>drawer(false));$("dclose").addEventListener("click",()=>drawer(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+$("drawer").addEventListener("click",e=>{
+  const s=e.target.closest("[data-dsub]");if(s){if(s.dataset.dsub!==sub)loadSubj(s.dataset.dsub);drawer(false);goHome();return}
+  const b=e.target.closest("[data-go]");if(!b)return;drawer(false);const g=b.dataset.go;
+  if(g==="top")goTop();else if(g==="home")goHome();else if(g==="menu"){drawMenu();show("menu")}else if(g==="book")openBook();else show("help")});
+for(const a of document.querySelectorAll("[data-j]"))a.addEventListener("click",e=>{e.preventDefault();const el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})});
+
+let first="en";try{first=localStorage.getItem("wq-subj")==="ko"?"ko":"en"}catch(e){}
+loadSubj(first);header();drawSnd();drawHome();goTop();
+}
+
+</script>
+</body>
+</html>
